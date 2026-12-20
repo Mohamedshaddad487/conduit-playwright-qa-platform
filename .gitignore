@@ -1,0 +1,8 @@
+/.claude/
+/.agents/
+node_modules/
+.env
+test-results/
+playwright-report/
+allure-results/
+allure-report/
