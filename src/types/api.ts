@@ -81,6 +81,8 @@ export interface ArticlesEnvelope {
 export interface ArticleListQuery {
   tag?: string;
   author?: string;
+  /** The username whose favorited articles to list. */
+  favorited?: string;
   limit?: number;
   offset?: number;
 }

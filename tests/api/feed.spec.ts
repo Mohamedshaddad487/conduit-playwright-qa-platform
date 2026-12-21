@@ -1,6 +1,11 @@
 import { expect, test } from '../../src/fixtures';
-import { seedArticle, seedArticlesInOrder, uniqueTag } from '../../src/data/articles';
-import type { ArticlesEnvelope } from '../../src/types/api';
+import {
+  seedArticle,
+  seedArticlesInOrder,
+  uniqueNewArticle,
+  uniqueTag,
+} from '../../src/data/articles';
+import type { ArticlesEnvelope, ErrorsEnvelope } from '../../src/types/api';
 
 test("the global feed lists an author's articles newest first", async ({
   api,
@@ -63,4 +68,144 @@ test('limit and offset page through a tag, newest first', async ({ api, anonymou
   expect(beyondPage.articles).toEqual([]);
   // The count is the total for the filter, not the size of the page.
   expect([firstPage, secondPage, beyondPage].map((p) => p.articlesCount)).toEqual([3, 3, 3]);
+});
+
+test('the unfiltered global feed lists the newest article first, counts all and omits bodies', async ({
+  api,
+  anonymousApi,
+}) => {
+  const seeded = await seedArticle(api.articles);
+
+  const response = await anonymousApi.articles.list();
+
+  expect(response.status()).toBe(200);
+  const { articles, articlesCount } = (await response.json()) as ArticlesEnvelope;
+  expect(articles.length).toBeGreaterThan(0);
+  expect(articlesCount).toBeGreaterThanOrEqual(articles.length);
+  // Other workers seed articles in parallel, so the test's own article may not be first; the
+  // list must still be newest first and start no older than it.
+  const createdAt = articles.map((a) => Date.parse(a.createdAt));
+  expect(createdAt).toEqual([...createdAt].sort((a, b) => b - a));
+  expect(createdAt[0]).toBeGreaterThanOrEqual(Date.parse(seeded.createdAt));
+  for (const article of articles) {
+    expect(article).not.toHaveProperty('body');
+  }
+});
+
+test('the favorited filter lists only the articles the named user favorited', async ({
+  api,
+  otherApi,
+  anonymousApi,
+  testUser,
+}) => {
+  const [first, , third] = await seedArticlesInOrder(otherApi.articles, 3);
+  for (const article of [first, third]) {
+    expect((await api.articles.favorite(article?.slug ?? '')).status()).toBe(200);
+  }
+
+  const response = await anonymousApi.articles.list({ favorited: testUser.username });
+
+  expect(response.status()).toBe(200);
+  const { articles, articlesCount } = (await response.json()) as ArticlesEnvelope;
+  // A fresh user has favorited only the test's articles.
+  expect(articlesCount).toBe(2);
+  expect(articles.map((a) => a.slug)).toEqual([third?.slug, first?.slug]);
+});
+
+test('the tag and author filters together return only the articles matching both', async ({
+  api,
+  otherApi,
+  anonymousApi,
+  testUser,
+}) => {
+  const tag = uniqueTag();
+  const match = await seedArticle(api.articles, { ...uniqueNewArticle(), tagList: [tag] });
+  await seedArticle(otherApi.articles, { ...uniqueNewArticle(), tagList: [tag] });
+  await seedArticle(api.articles, { ...uniqueNewArticle(), tagList: [uniqueTag()] });
+
+  const response = await anonymousApi.articles.list({ tag, author: testUser.username });
+
+  expect(response.status()).toBe(200);
+  const { articles, articlesCount } = (await response.json()) as ArticlesEnvelope;
+  expect(articlesCount).toBe(1);
+  expect(articles.map((a) => a.slug)).toEqual([match.slug]);
+});
+
+test('an unknown author, tag or favoriting user gives an empty list, not a 404', async ({
+  anonymousApi,
+}) => {
+  const unknown = `nobody-${uniqueTag()}`;
+
+  for (const query of [{ author: unknown }, { tag: unknown }, { favorited: unknown }]) {
+    const response = await anonymousApi.articles.list(query);
+
+    expect(response.status(), JSON.stringify(query)).toBe(200);
+    expect(await response.json(), JSON.stringify(query)).toEqual({
+      articles: [],
+      articlesCount: 0,
+    });
+  }
+});
+
+test('without a limit the global feed returns 20 articles and counts all 21', async ({
+  api,
+  anonymousApi,
+}) => {
+  const tag = uniqueTag();
+  const seeded = await seedArticlesInOrder(api.articles, 21, [tag]);
+
+  const response = await anonymousApi.articles.list({ tag });
+
+  expect(response.status()).toBe(200);
+  const { articles, articlesCount } = (await response.json()) as ArticlesEnvelope;
+  expect(articlesCount).toBe(21);
+  // The newest 20: only the oldest is left for the next page.
+  expect(articles.map((a) => a.slug)).toEqual(
+    seeded
+      .slice(1)
+      .map((a) => a.slug)
+      .reverse(),
+  );
+});
+
+test('an offset at or beyond the total gives an empty list and the unchanged count', async ({
+  api,
+  anonymousApi,
+}) => {
+  const tag = uniqueTag();
+  await seedArticlesInOrder(api.articles, 2, [tag]);
+
+  for (const offset of [2, 50]) {
+    const response = await anonymousApi.articles.list({ tag, offset });
+
+    expect(response.status(), `offset ${offset}`).toBe(200);
+    expect(await response.json(), `offset ${offset}`).toEqual({ articles: [], articlesCount: 2 });
+  }
+});
+
+test('a non-numeric limit returns 422 with an error on limit', async ({ anonymousApi }) => {
+  const response = await anonymousApi.articles.list({ limit: 'twenty' });
+
+  expect(response.status()).toBe(422);
+  const body = (await response.json()) as ErrorsEnvelope;
+  expect(Object.keys(body.errors)).toEqual(['limit']);
+  expect(body.errors.limit?.length).toBeGreaterThan(0);
+});
+
+test('a signed-in reader sees favorited true only on the articles they favorited', async ({
+  api,
+  otherApi,
+}) => {
+  const tag = uniqueTag();
+  const [notFavorited, favorited] = await seedArticlesInOrder(otherApi.articles, 2, [tag]);
+  expect((await api.articles.favorite(favorited?.slug ?? '')).status()).toBe(200);
+
+  const response = await api.articles.list({ tag });
+
+  expect(response.status()).toBe(200);
+  const { articles } = (await response.json()) as ArticlesEnvelope;
+  expect(articles.map((a) => [a.slug, a.favorited, a.favoritesCount])).toEqual([
+    [favorited?.slug, true, 1],
+    [notFavorited?.slug, false, 0],
+  ]);
 });
