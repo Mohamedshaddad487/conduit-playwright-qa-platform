@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 191 tests in the `ui`, `api` and `hybrid` projects (54 ui, 95 api, 42 hybrid), 5 of them `@critical`.
+- **Baseline today:** 197 tests in the `ui`, `api` and `hybrid` projects (54 ui, 101 api, 42 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -169,16 +169,16 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Register | POST /users | **A002** 409 for an email already taken | api | Covered: `tests/api/register.spec.ts` — "registering with an email already taken returns 409" | high |
 | Register | POST /users | **A003** 409 for a username already taken | api | Covered: `tests/api/register.spec.ts` — "registering with a username already taken returns 409" | high |
 | Register | POST /users | **A004** 422 for blank username, email and password, naming each field | api | Covered: `tests/api/register.spec.ts` — "registering with blank fields returns 422 naming each field" | high |
-| Register | POST /users | **A005** 422 for a malformed email ("is invalid") | api | Gap | medium |
-| Register | POST /users | **A006** 422 for a password shorter than 8 characters; exactly 8 is accepted (boundary) | api | Gap | medium |
-| Register | POST /users | **A007** A username longer than 256 characters returns 422; 256 is accepted (boundary) | api | Gap | low |
-| Register | POST /users | **A008** 422 when the `user` object is missing or the JSON is malformed | api | Gap | low |
+| Register | POST /users | **A005** 422 for a malformed email ("is invalid") | api | Covered: `tests/api/register.spec.ts` — "registering with a malformed email returns 422 "is invalid"" | medium |
+| Register | POST /users | **A006** 422 for a password shorter than 8 characters; exactly 8 is accepted (boundary) | api | Covered: `tests/api/register.spec.ts` — "a password of 7 characters is rejected with 422 and one of exactly 8 is accepted" | medium |
+| Register | POST /users | **A007** A username longer than 256 characters returns 422; 256 is accepted (boundary) | api | Covered: `tests/api/register.spec.ts` — "a username of 257 characters is rejected with 422 and one of 256 is accepted" | low |
+| Register | POST /users | **A008** 422 when the `user` object is missing or the JSON is malformed | api | Covered: `tests/api/register.spec.ts` — "registering without the user object or with malformed JSON returns 422" | low |
 | Register | POST /users | **A009** Emails differing only in case, or usernames with spaces | api | Out of scope: the spec is silent and the backend is lenient (K8); asserting it would pin a quirk | low |
 | Login | POST /users/login | **A010** 200 with a token for registered credentials | api | Covered: `tests/api/login.spec.ts` — "logging in with a registered test user returns 200 with a token" | high |
 | Login | POST /users/login | **A011** 401 for a wrong password | api | Covered: `tests/api/login.spec.ts` — "logging in with a wrong password returns 401" | high |
 | Login | POST /users/login | **A012** 422 for blank email and password, naming each field | api | Covered: `tests/api/login.spec.ts` — "logging in with blank fields returns 422 naming each field" | medium |
-| Login | POST /users/login | **A013** 401 for an email that is not registered (same body as a wrong password) | api | Gap | medium |
-| Login | POST /users/login | **A014** 422 for a malformed email | api | Gap | medium |
+| Login | POST /users/login | **A013** 401 for an email that is not registered (same body as a wrong password) | api | Covered: `tests/api/login.spec.ts` — "logging in with an email that is not registered returns 401 like a wrong password" | medium |
+| Login | POST /users/login | **A014** 422 for a malformed email | api | Covered: `tests/api/login.spec.ts` — "logging in with a malformed email returns 422" | medium |
 | Current user | GET /user | **A015** 200 with the user for a valid token | api | Covered: `tests/api/user.spec.ts` — "the current user is returned for a valid token" | high |
 | Current user | GET /user | **A016** 401 without a token | api | Covered: `tests/api/user.spec.ts` — "the current user without a token returns 401" | high |
 | Current user | GET /user | **A017** 401 with an invalid token | api | Covered: `tests/api/user.spec.ts` — "the current user with an invalid token returns 401" | high |
@@ -302,8 +302,8 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 
 | Area | Covered | Gap | Out of scope | Rows | Estimated new tests |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Register | 4 | 4 | 1 | 9 | 4 |
-| Login | 3 | 2 | 0 | 5 | 2 |
+| Register | 8 | 0 | 1 | 9 | 0 |
+| Login | 5 | 0 | 0 | 5 | 0 |
 | Current user | 15 | 0 | 1 | 16 | 0 |
 | Profiles | 10 | 0 | 1 | 11 | 0 |
 | Articles | 24 | 0 | 1 | 25 | 0 |
@@ -313,15 +313,15 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Comments | 15 | 0 | 0 | 15 | 0 |
 | Tags | 3 | 0 | 1 | 4 | 0 |
 | Cross-cutting | 1 | 0 | 0 | 1 | 0 |
-| **Total** | **101** | **6** | **7** | **114** | **6** |
+| **Total** | **107** | **0** | **7** | **114** | **0** |
 
 ### New tests needed
 
 The estimate is one test per gap row, minus the 0 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
 - **UI and hybrid:** none left: every UI row is covered or out of scope.
-- **API:** 6 new tests.
-- **Total:** 6 new tests, which would take the suite from 191 to 197 (plus the 3 smoke tests).
+- **API:** none left: every API row is covered or out of scope.
+- **Total:** none left: the suite has 197 tests (plus the 3 smoke tests).
 
 ### Proposed tickets
 
