@@ -8,7 +8,7 @@ A Playwright and TypeScript QA platform that tests the RealWorld (Conduit) demo 
 - Commit with the GitHub noreply email already set in this repo's git config. Never change git config globally.
 - Never force-push. One ticket per branch and per small pull request; run `git pull --rebase` before pushing.
 - Run `/setup-matt-pocock-skills`, `/to-spec`, `/to-tickets`, `/implement` and `/implement-spec` only when the user types them.
-- Do not publish, post or announce anything.
+- Do not publish, post or announce anything outside this repository (social media, other repositories). Comments, issues and pull requests in this repository that a ticket asks for are fine.
 
 ## Agent skills
 
@@ -27,3 +27,6 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - `npm run lint`: ESLint (flat config; bans fixed sleeps, network-idle waits and forced actions).
 - `npm run format:check`: Prettier check. `npm run format` rewrites files.
 - `npm test`: default run of the `ui`, `api` and `hybrid` projects, excluding `@quarantine`. The `smoke` project is opt-in (`npx playwright test --project=smoke`).
+- `npm run test:scripts`: Node built-in tests (`node --test`, no extra dependency) for the scripts in `scripts/`.
+- `npm run stack:up`: ensure `Jwt__SigningKey` in the git-ignored `.env`, then `docker compose up -d --build --wait` (API on port 8080; the first build takes minutes).
+- `npm run stack:down`: ensure the key, then `docker compose down -v`; the next `stack:up` starts with an empty database.

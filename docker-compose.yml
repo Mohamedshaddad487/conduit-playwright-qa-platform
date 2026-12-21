@@ -1,0 +1,34 @@
+services:
+  api:
+    image: conduit-qa/api:local
+    build:
+      context: docker/api
+    environment:
+      - Jwt__SigningKey=${Jwt__SigningKey:?Jwt__SigningKey is not set. Run npm run stack:up, which generates it into .env}
+      - Database__Provider=sqlite
+      - ConnectionStrings__Conduit=Data Source=/data/realworld.db
+    volumes:
+      - conduit-data:/data
+    ports:
+      - '8080:8080'
+    healthcheck:
+      # Raw HTTP over bash /dev/tcp: the aspnet image has no curl or wget. HTTP/1.0 plus
+      # Connection: close, status line only, 5 second timeout.
+      test:
+        - CMD
+        - timeout
+        - '5'
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080 &&
+          printf 'GET /api/tags HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          read -r status <&3 &&
+          case "$$status" in "HTTP/1.0 200"*|"HTTP/1.1 200"*) exit 0;; *) exit 1;; esac
+      interval: 5s
+      timeout: 8s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  conduit-data:
