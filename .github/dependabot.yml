@@ -25,6 +25,10 @@ updates:
       npm:
         patterns: ['*']
         update-types: ['minor', 'patch']
+    # Stay on Node 24 LTS (.nvmrc): the type definitions follow the Node major.
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   # Ignore major bumps of the node image (we stay on Node 24 LTS) and of the
   # dotnet images (the .NET major is tied to the upstream API target framework).
@@ -46,6 +50,12 @@ updates:
         update-types: ['minor', 'patch']
     ignore:
       - dependency-name: node
+        update-types: ['version-update:semver-major']
+      # Dependabot names these images dotnet/sdk and dotnet/aspnet; the
+      # mcr.microsoft.com spellings are kept in case it matches the full name.
+      - dependency-name: dotnet/sdk
+        update-types: ['version-update:semver-major']
+      - dependency-name: dotnet/aspnet
         update-types: ['version-update:semver-major']
       - dependency-name: mcr.microsoft.com/dotnet/sdk
         update-types: ['version-update:semver-major']

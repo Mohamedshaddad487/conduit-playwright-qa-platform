@@ -25,5 +25,5 @@ Dependabot (`.github/dependabot.yml`) opens one grouped pull request per ecosyst
 - **Security updates** are immediate and separate from the monthly version updates. Review and merge them as soon as they arrive.
 - **Upstream pins** move only through the "Moving an upstream pin" checklist above, never through Dependabot.
 - **Playwright bumps** (`@playwright/test`, `allure-playwright`) need a regression run before merging.
-- **Major bumps** come as separate individual pull requests and are reviewed by hand. The `node` and `mcr.microsoft.com/dotnet` (`sdk`, `aspnet`) Docker images ignore major updates: we stay on Node 24 LTS (`.nvmrc`), and the .NET major is tied to the upstream API target framework. Majors of bun and nginx are allowed.
+- **Major bumps** come as separate individual pull requests and are reviewed by hand. The `node` and `dotnet` (`sdk`, `aspnet`) Docker images and the `@types/node` npm package ignore major updates: we stay on Node 24 LTS (`.nvmrc`), and the .NET major is tied to the upstream API target framework. Majors of bun and nginx are allowed.
 - **Every Dependabot PR** needs the `static` and `critical` checks green before merging.
