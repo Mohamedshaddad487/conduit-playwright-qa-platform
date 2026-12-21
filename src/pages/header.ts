@@ -1,0 +1,25 @@
+import type { Locator, Page } from '@playwright/test';
+
+export type AuthState = 'authenticated' | 'unauthenticated' | 'unknown';
+
+/** The site navigation bar. Locators and reads only; assertions stay in the tests. */
+export class Header {
+  constructor(private readonly page: Page) {}
+
+  /** The signed-in user's link in the nav bar; it shows the username. */
+  profileLink(username: string): Locator {
+    return this.page.getByRole('navigation').getByRole('link', { name: username });
+  }
+
+  /**
+   * The app's debug auth-state accessor. Use it only as an extra check or to wait for
+   * bootstrap, never as the only assertion. Returns 'unknown' until the app has installed it.
+   */
+  authState(): Promise<AuthState> {
+    return this.page.evaluate(() => {
+      const debug = (window as unknown as { __conduit_debug__?: { getAuthState(): string } })
+        .__conduit_debug__;
+      return debug?.getAuthState() ?? 'unknown';
+    }) as Promise<AuthState>;
+  }
+}

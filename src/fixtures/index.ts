@@ -1,9 +1,17 @@
 import { test as base, expect } from '@playwright/test';
-import type { APIRequestContext } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 import { TagsClient } from '../clients/tags-client';
 import { UsersClient } from '../clients/users-client';
 import { uniqueNewUser } from '../data/users';
+import { ArticlePage } from '../pages/article-page';
+import { EditorPage } from '../pages/editor-page';
+import { Header } from '../pages/header';
+import { LoginPage } from '../pages/login-page';
+import { RegisterPage } from '../pages/register-page';
 import type { NewUser, UserEnvelope } from '../types/api';
+
+/** The localStorage key the Conduit frontend reads its token from (verified at the pin, issue #6). */
+const TOKEN_STORAGE_KEY = 'jwtToken';
 
 export interface ApiClients {
   users: UsersClient;
@@ -26,6 +34,17 @@ interface Fixtures {
   testUser: TestUser;
   /** API clients sending the `Token` scheme for `testUser`. */
   api: ApiClients;
+  /** Credentials for a user that does not exist yet, for tests that register through the form. */
+  newUser: NewUser;
+  /** A page with no stored token, for register, login and logout tests. */
+  unauthenticatedPage: Page;
+  /** A page signed in as `testUser`: the token is set by an init script before any page loads. */
+  authenticatedPage: Page;
+  registerPage: RegisterPage;
+  loginPage: LoginPage;
+  editorPage: EditorPage;
+  articlePage: ArticlePage;
+  header: Header;
 }
 
 export const test = base.extend<Fixtures>({
@@ -62,6 +81,46 @@ export const test = base.extend<Fixtures>({
     });
     await use(clientsFor(request));
     await request.dispose();
+  },
+
+  // Playwright requires a destructuring pattern as the first argument.
+  // eslint-disable-next-line no-empty-pattern
+  newUser: async ({}, use) => {
+    await use(uniqueNewUser());
+  },
+
+  unauthenticatedPage: async ({ page }, use) => {
+    await use(page);
+  },
+
+  authenticatedPage: async ({ page, testUser }, use) => {
+    await page
+      .context()
+      .addInitScript(([key, token]) => window.localStorage.setItem(key, token), [
+        TOKEN_STORAGE_KEY,
+        testUser.token,
+      ] as const);
+    await use(page);
+  },
+
+  registerPage: async ({ page }, use) => {
+    await use(new RegisterPage(page));
+  },
+
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
+
+  editorPage: async ({ page }, use) => {
+    await use(new EditorPage(page));
+  },
+
+  articlePage: async ({ page }, use) => {
+    await use(new ArticlePage(page));
+  },
+
+  header: async ({ page }, use) => {
+    await use(new Header(page));
   },
 });
 
