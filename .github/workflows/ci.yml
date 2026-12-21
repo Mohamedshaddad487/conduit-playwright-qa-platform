@@ -160,7 +160,9 @@ jobs:
       - name: Run smoke tests
         id: smoke
         continue-on-error: true
-        run: npm run test:smoke
+        shell: bash
+        # pipefail (bash shell) keeps the test exit code; the log only feeds the skip check below.
+        run: npm run test:smoke 2>&1 | tee smoke.log
         env:
           SMOKE_USER_EMAIL: ${{ secrets.SMOKE_USER_EMAIL }}
           SMOKE_USER_PASSWORD: ${{ secrets.SMOKE_USER_PASSWORD }}
@@ -169,8 +171,11 @@ jobs:
         env:
           OUTCOME: ${{ steps.smoke.outcome }}
         run: |
-          if [ "$OUTCOME" = "success" ]; then
-            echo "::warning title=Smoke (non-blocking)::Smoke passed against the public demo. A login test with missing credentials is skipped, see the step log."
+          if [ "$OUTCOME" = "success" ] && grep -q "skipped" smoke.log; then
+            echo "::warning title=Smoke (non-blocking)::Smoke passed but a test was skipped (missing smoke credentials?), so login was NOT checked."
+            echo "### Smoke: passed, but a test was skipped (non-blocking)" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$OUTCOME" = "success" ]; then
+            echo "::warning title=Smoke (non-blocking)::Smoke passed against the public demo."
             echo "### Smoke: passed (non-blocking)" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::warning title=Smoke (non-blocking)::Smoke did not pass against the public demo (step outcome: $OUTCOME). The workflow stays green."

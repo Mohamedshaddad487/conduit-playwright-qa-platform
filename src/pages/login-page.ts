@@ -23,8 +23,8 @@ export class LoginPage {
     await this.submit.click();
   }
 
-  /** The server's validation errors shown above the form, for example "credentials invalid". */
+  /** The server's validation errors shown above the form, "credentials invalid" when the demo rejects the login. */
   errors(): Locator {
-    return this.page.getByRole('list').filter({ hasText: /invalid|required|taken/i });
+    return this.page.getByRole('list').filter({ hasText: /credentials invalid/i });
   }
 }
