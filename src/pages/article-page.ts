@@ -59,6 +59,14 @@ export class ArticlePage {
     return this.page.getByRole('link', { name: username, exact: true }).first();
   }
 
+  /**
+   * The error lists above the article, for example when it fails to load; an error is one list item.
+   */
+  errors(): Locator {
+    // The only lists without links: the nav bar lists hold links.
+    return this.page.getByRole('list').filter({ hasNot: this.page.getByRole('link') });
+  }
+
   /** The validation errors of the comment form, for example "body can't be blank". */
   commentErrors(): Locator {
     // CSS last resort: the error list has no role or label, and the tag list is a list too.

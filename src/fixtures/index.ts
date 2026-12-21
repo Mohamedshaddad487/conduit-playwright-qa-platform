@@ -10,6 +10,7 @@ import { ArticlePage } from '../pages/article-page';
 import { EditorPage } from '../pages/editor-page';
 import { HeaderPage } from '../pages/header-page';
 import { HomePage } from '../pages/home-page';
+import { LayoutPage } from '../pages/layout-page';
 import { LoginPage } from '../pages/login-page';
 import { ProfilePage } from '../pages/profile-page';
 import { RegisterPage } from '../pages/register-page';
@@ -96,6 +97,7 @@ interface Fixtures {
   articlePage: ArticlePage;
   header: HeaderPage;
   homePage: HomePage;
+  layout: LayoutPage;
   settingsPage: SettingsPage;
   profilePage: ProfilePage;
 }
@@ -183,6 +185,10 @@ export const test = base.extend<Fixtures>({
 
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));
+  },
+
+  layout: async ({ page }, use) => {
+    await use(new LayoutPage(page));
   },
 
   settingsPage: async ({ page }, use) => {

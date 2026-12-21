@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test } from '../../src/fixtures';
 
 test('a user opens their settings from their own profile', async ({
@@ -87,4 +88,28 @@ test("the user's own profile has no Follow button and another user's has Follow 
   await expect(profilePage.username).toHaveText(otherUser.username);
   await expect(profilePage.followButton(otherUser.username)).toBeVisible();
   await expect(profilePage.editSettingsLink).toBeHidden();
+});
+
+test('an unknown username shows a blank profile page and no error', async ({
+  page,
+  profilePage,
+  layout,
+}) => {
+  const username = `no_such_user_${randomUUID().slice(0, 8)}`;
+  const profileLoaded = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === `/api/profiles/${username}`,
+  );
+
+  await profilePage.goto(username);
+
+  expect((await profileLoaded).status()).toBe(404);
+  // Known bug K3: the 404 body has no `errors` field the page can read, so the page renders an
+  // empty error list and nothing else. This asserts what a user sees today; when the app shows a
+  // not-found message this test fails, which is the signal to update it.
+  // The empty list appears only once the app has handled the 404, so the checks below are final.
+  await expect(profilePage.errors()).toHaveCount(1);
+  await expect(profilePage.errors().getByRole('listitem')).toHaveCount(0);
+  await expect(layout.routedPage).toBeEmpty();
+  await expect(profilePage.username).toHaveCount(0);
+  await expect(layout.footer).toBeVisible();
 });

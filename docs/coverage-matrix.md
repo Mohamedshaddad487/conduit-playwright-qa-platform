@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 123 tests in the `ui`, `api` and `hybrid` projects (44 ui, 37 api, 42 hybrid), 5 of them `@critical`.
+- **Baseline today:** 133 tests in the `ui`, `api` and `hybrid` projects (54 ui, 37 api, 42 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -26,7 +26,7 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | ID | Where | Behaviour | How the tests treat it |
 | --- | --- | --- | --- |
 | K1 | Home | A global-feed response that arrives after switching to a tag or to Your Feed overwrites the list (each query is subscribed without cancelling). | Tests wait for the global feed to finish loading before switching, as the existing hybrid tests do. No test asserts the race itself. |
-| K2 | Unknown routes | The app has no not-found route. An undefined path shows only the header and the footer. | The test asserts what a user sees today (header and footer, no page content) and carries a comment naming K2. It fails when the app is fixed, which is the signal to update it. |
+| K2 | Unknown routes | The app has no not-found route. An undefined path shows only the header and the footer: the router fails, rewrites the URL to `/` and renders no page (not even the home page). | The test asserts what a user sees today (header and footer, no page content) and carries a comment naming K2. It fails when the app is fixed, which is the signal to update it. |
 | K3 | Article page, Profile | `/article/:slug` and `/profile/:username` with an unknown value show a blank page: the 404 reaches the page as `{ article: [...] }` but the page reads `{ errors: ... }`, so no message is shown. | Same treatment as K2: assert the blank page today, with a comment naming K3. |
 | K4 | Editor, edit article | `/editor/:slug` with an unknown slug shows an empty form and no error. | Same treatment as K2, with a comment naming K4. |
 | K5 | Article page, Comments | After posting, the page puts the new comment on top; the API and a reload list comments oldest first. | The UI test asserts only the order right after posting. The API test asserts the oldest-first order. Neither asserts the other. |
@@ -117,7 +117,7 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Editor, edit article | Save | **U069** Adding one tag and removing another is saved | hybrid | Covered: `tests/hybrid/editor.spec.ts` — "a tag added and another removed in the editor are saved" | medium |
 | Editor, edit article | Access | **U070** Another user who opens `/editor/:slug` of someone else's article is sent to `/` | hybrid | Covered: `tests/hybrid/editor.spec.ts` — "another user who opens the editor of someone else's article is sent to the home page" | high |
 | Editor, edit article | Access | **U071** A visitor who opens `/editor/:slug` is sent to `/login` | ui | Covered: `tests/ui/protected-routes.spec.ts` — "a visitor who opens an article's editor is sent to the login page" | medium |
-| Editor, edit article | Not found | **U072** An unknown slug shows an empty form and no error (known bug K4); the test states what is shown today | ui | Gap | low |
+| Editor, edit article | Not found | **U072** An unknown slug shows an empty form and no error (known bug K4); the test states what is shown today | ui | Covered: `tests/ui/editor.spec.ts` — "an unknown slug in the editor shows an empty form and no error" | low |
 | Editor, edit article | Save | **U073** Blank values on an existing article | ui | Out of scope: the API ignores blank values on update, so the UI shows no error; unspecified behaviour (K8), not asserted | low |
 | Article page | Content | **U074** Title, body and tags of a published article | ui | Covered: `tests/ui/articles.spec.ts` — "an article published with tags shows them on the article page" | high |
 | Article page | Markdown | **U075** Headings, bold text, links and lists in the body are rendered as HTML | hybrid | Covered: `tests/hybrid/markdown.spec.ts` — "headings, bold text, links and lists in an article body are rendered as HTML" | high |
@@ -138,7 +138,7 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Article page | Comments | **U090** An empty comment shows "body can't be blank" and adds nothing | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "an empty comment shows that the body is required and adds nothing" | medium |
 | Article page | Comments | **U091** Only the comment's author sees the delete icon: the user's own comment has it, another user's comment does not | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "only the comment's author sees its delete icon" | high |
 | Article page | Comments | **U092** A comment containing HTML is shown as plain text | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "a comment containing HTML is shown as plain text" | medium |
-| Article page | Not found | **U093** An unknown slug shows no article and no error (known bug K3); the test states what is shown today | ui | Gap | low |
+| Article page | Not found | **U093** An unknown slug shows no article and no error (known bug K3); the test states what is shown today | ui | Covered: `tests/ui/articles.spec.ts` — "an unknown article slug shows a blank page and no error" | low |
 | Profile | Header | **U094** A visitor sees the username, bio and the default avatar of a user without an image | ui | Covered: `tests/ui/profile.spec.ts` — "a visitor sees the username, bio and default avatar of a user without an image" | medium |
 | Profile | My Posts tab | **U095** The default tab lists the user's own articles and not other users' | hybrid | Covered: `tests/hybrid/profile.spec.ts` — "a profile's My Posts tab lists the user's own articles and not other users'" | high |
 | Profile | Favorited tab | **U096** The Favorited Posts tab opens `/profile/:username/favorites` and lists the favorited articles | hybrid | Covered: `tests/hybrid/profile.spec.ts` — "a profile's Favorited Posts tab lists the articles the user favorited" | high |
@@ -149,16 +149,16 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Profile | Follow | **U101** A visitor clicks Follow and is sent to `/login` | ui | Covered: `tests/ui/profile.spec.ts` — "a visitor who clicks Follow on a profile is sent to the login page" | medium |
 | Profile | Own vs other | **U102** Own profile shows Edit Profile Settings (opens `/settings`) | ui | Covered: `tests/ui/profile.spec.ts` — "a user opens their settings from their own profile" | medium |
 | Profile | Own vs other | **U103** Own profile has no Follow button; another user's profile has Follow and no Edit Profile Settings | ui | Covered: `tests/ui/profile.spec.ts` — "the user's own profile has no Follow button and another user's has Follow and no settings link" | low |
-| Profile | Not found | **U104** An unknown username shows no profile and no error (known bug K3); the test states what is shown today | ui | Gap | low |
-| Header and navigation | Visitor header | **U105** Shows Home, Sign in and Sign up, and no New Article, Settings or username | ui | Gap | medium |
-| Header and navigation | Signed-in header | **U106** Shows Home, New Article, Settings and the username, and no Sign in or Sign up | ui | Gap | medium |
-| Header and navigation | Links | **U107** Visitor: logo and Home go to `/`, Sign in to `/login`, Sign up to `/register` | ui | Gap | medium |
-| Header and navigation | Links | **U108** Signed in: New Article goes to `/editor`, Settings to `/settings`, the username to the profile, Home to `/` | ui | Gap | medium |
-| Header and navigation | Footer | **U109** The footer shows the attribution link and the logo goes to `/` | ui | Gap | low |
-| Header and navigation | Auth unavailable | **U110** When `GET /api/user` fails with a server error the header shows "Connecting..." and keeps the token (answered with `page.route`) | ui | Gap | low |
+| Profile | Not found | **U104** An unknown username shows no profile and no error (known bug K3); the test states what is shown today | ui | Covered: `tests/ui/profile.spec.ts` — "an unknown username shows a blank profile page and no error" | low |
+| Header and navigation | Visitor header | **U105** Shows Home, Sign in and Sign up, and no New Article, Settings or username | ui | Covered: `tests/ui/navigation.spec.ts` — "a visitor sees Home, Sign in and Sign up in the header, and no New Article, Settings or username" | medium |
+| Header and navigation | Signed-in header | **U106** Shows Home, New Article, Settings and the username, and no Sign in or Sign up | ui | Covered: `tests/ui/navigation.spec.ts` — "a signed-in user sees Home, New Article, Settings and their username in the header, and no Sign in or Sign up" | medium |
+| Header and navigation | Links | **U107** Visitor: logo and Home go to `/`, Sign in to `/login`, Sign up to `/register` | ui | Covered: `tests/ui/navigation.spec.ts` — "a visitor's header links open the home, sign-in and sign-up pages" | medium |
+| Header and navigation | Links | **U108** Signed in: New Article goes to `/editor`, Settings to `/settings`, the username to the profile, Home to `/` | ui | Covered: `tests/ui/navigation.spec.ts` — "a signed-in user's header links open the editor, settings, their profile and the home page" | medium |
+| Header and navigation | Footer | **U109** The footer shows the attribution link and the logo goes to `/` | ui | Covered: `tests/ui/navigation.spec.ts` — "the footer shows the link to the RealWorld project and its logo opens the home page" | low |
+| Header and navigation | Auth unavailable | **U110** When `GET /api/user` fails with a server error the header shows "Connecting..." and keeps the token (answered with `page.route`) | ui | Covered: `tests/ui/navigation.spec.ts` — "when the current user cannot be loaded because of a server error, the header shows Connecting... and the token is kept" | low |
 | Header and navigation | Active link | **U111** Highlight of the current link | ui | Out of scope: visual state only; visual regression is out of scope | low |
 | Header and navigation | Session expiry | **U112** A 401 from an API call other than `GET /api/user` signs the user out | ui | Out of scope: cannot be triggered without request interception on a real token; the stale-token row covers the sign-out | low |
-| Unknown routes | Unknown path | **U113** A path the app does not define (visitor and signed in) shows only the header and footer, no not-found page (known bug K2); the test states what is shown today | ui | Gap | low |
+| Unknown routes | Unknown path | **U113** A path the app does not define (visitor and signed in) shows only the header and footer, no not-found page (known bug K2); the test states what is shown today | ui | Covered: `tests/ui/navigation.spec.ts` — "a path the app does not define shows only the header and the footer, signed out and signed in" | low |
 
 ## API coverage
 
@@ -290,12 +290,12 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Login | 7 | 0 | 2 | 9 | 0 |
 | Settings | 14 | 0 | 0 | 14 | 0 |
 | Editor, new article | 9 | 0 | 1 | 10 | 0 |
-| Editor, edit article | 6 | 1 | 1 | 8 | 1 |
-| Article page | 19 | 1 | 0 | 20 | 1 |
-| Profile | 10 | 1 | 0 | 11 | 1 |
-| Header and navigation | 0 | 6 | 2 | 8 | 6 |
-| Unknown routes | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **93** | **10** | **10** | **113** | **10** |
+| Editor, edit article | 7 | 0 | 1 | 8 | 0 |
+| Article page | 20 | 0 | 0 | 20 | 0 |
+| Profile | 11 | 0 | 0 | 11 | 0 |
+| Header and navigation | 6 | 0 | 2 | 8 | 0 |
+| Unknown routes | 1 | 0 | 0 | 1 | 0 |
+| **Total** | **103** | **0** | **10** | **113** | **0** |
 
 ### API rows by area
 
@@ -318,9 +318,9 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 
 The estimate is one test per gap row, minus the 9 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
-- **UI and hybrid:** 10 new tests (none of them hybrid).
+- **UI and hybrid:** none left: every UI row is covered or out of scope.
 - **API:** 64 new tests.
-- **Total:** 74 new tests, which would take the suite from 123 to 197 (plus the 3 smoke tests).
+- **Total:** 64 new tests, which would take the suite from 133 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 

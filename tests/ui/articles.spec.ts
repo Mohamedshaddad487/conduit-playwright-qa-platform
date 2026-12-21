@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { uniqueNewArticle, uniqueTag } from '../../src/data/articles';
 import { expect, test } from '../../src/fixtures';
 
@@ -73,4 +74,28 @@ test('an empty article form is not published and shows the missing fields', asyn
     "body can't be blank",
   ]);
   await expect(authenticatedPage).toHaveURL('/editor');
+});
+
+test('an unknown article slug shows a blank page and no error', async ({
+  page,
+  articlePage,
+  layout,
+}) => {
+  const slug = `no-such-article-${randomUUID()}`;
+  const articleLoaded = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === `/api/articles/${slug}`,
+  );
+
+  await articlePage.goto(slug);
+
+  expect((await articleLoaded).status()).toBe(404);
+  // Known bug K3: the 404 body has no `errors` field the page can read, so the page renders an
+  // empty error list and nothing else. This asserts what a user sees today; when the app shows a
+  // not-found message this test fails, which is the signal to update it.
+  // The empty list appears only once the app has handled the 404, so the checks below are final.
+  await expect(articlePage.errors()).toHaveCount(1);
+  await expect(articlePage.errors().getByRole('listitem')).toHaveCount(0);
+  await expect(layout.routedPage).toBeEmpty();
+  await expect(articlePage.title).toHaveCount(0);
+  await expect(layout.footer).toBeVisible();
 });
