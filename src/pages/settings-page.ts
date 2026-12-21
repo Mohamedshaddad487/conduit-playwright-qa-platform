@@ -3,10 +3,10 @@ import type { UserUpdate } from '../types/api';
 
 /** The user settings form. Locators and actions only; assertions stay in the tests. */
 export class SettingsPage {
-  private readonly image: Locator;
+  readonly image: Locator;
   readonly username: Locator;
-  private readonly bio: Locator;
-  private readonly email: Locator;
+  readonly bio: Locator;
+  readonly email: Locator;
   private readonly newPassword: Locator;
   private readonly updateButton: Locator;
   private readonly logoutButton: Locator;
@@ -47,5 +47,11 @@ export class SettingsPage {
 
   async logout(): Promise<void> {
     await this.logoutButton.click();
+  }
+
+  /** The server's errors shown above the form, for example "email has already been taken". */
+  errors(): Locator {
+    // The only list on the page without links: the nav bar lists hold links.
+    return this.page.getByRole('list').filter({ hasNot: this.page.getByRole('link') });
   }
 }

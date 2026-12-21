@@ -11,6 +11,11 @@ export class HeaderPage {
     return this.page.getByRole('navigation').getByRole('link', { name: username, exact: true });
   }
 
+  /** The signed-in user's picture next to the username; the default avatar when there is no image. */
+  profileImage(username: string): Locator {
+    return this.profileLink(username).getByRole('img');
+  }
+
   /** The Settings link, shown only to a signed-in user; use it when the username must not be known. */
   signedInLink(): Locator {
     return this.page.getByRole('navigation').getByRole('link', { name: 'Settings' });

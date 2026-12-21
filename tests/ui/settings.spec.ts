@@ -83,3 +83,65 @@ test('a password changed in settings is the one that signs the user in next time
   await expect(unauthenticatedPage).toHaveURL('/');
   await expect(header.profileLink(testUser.username)).toBeVisible();
 });
+
+test('the settings form is filled with the current username, email, bio and image', async ({
+  authenticatedPage,
+  api,
+  settingsPage,
+  testUser,
+}) => {
+  const bio = `Bio of ${testUser.username}`;
+  const image = `https://example.test/${testUser.username}.png`;
+  expect((await api.users.update({ bio, image })).status()).toBe(200);
+
+  await settingsPage.goto();
+
+  await expect(authenticatedPage).toHaveURL('/settings');
+  await expect(settingsPage.username).toHaveValue(testUser.username);
+  await expect(settingsPage.email).toHaveValue(testUser.email);
+  await expect(settingsPage.bio).toHaveValue(bio);
+  await expect(settingsPage.image).toHaveValue(image);
+});
+
+test('an image URL saved in settings is the avatar in the header and on the profile, and a cleared bio leaves no bio text', async ({
+  authenticatedPage,
+  api,
+  settingsPage,
+  profilePage,
+  header,
+  testUser,
+}) => {
+  const image = `https://example.test/${testUser.username}.png`;
+  expect((await api.users.update({ bio: `Bio of ${testUser.username}` })).status()).toBe(200);
+  await settingsPage.goto();
+  await expect(settingsPage.bio).toHaveValue(`Bio of ${testUser.username}`);
+
+  await settingsPage.update({ image, bio: '' });
+
+  await expect(authenticatedPage).toHaveURL(`/profile/${testUser.username}`);
+  await expect(profilePage.username).toHaveText(testUser.username);
+  await expect(profilePage.avatar).toHaveAttribute('src', image);
+  await expect(header.profileImage(testUser.username)).toHaveAttribute('src', image);
+  await expect(profilePage.bio).toBeEmpty();
+});
+
+test('after logging out, opening settings sends the visitor to the login page', async ({
+  unauthenticatedPage,
+  loginPage,
+  settingsPage,
+  header,
+  testUser,
+}) => {
+  // Signed in through the form: the authenticatedPage token would come back on every navigation.
+  await loginPage.goto();
+  await loginPage.login(testUser);
+  await header.signedInLink().click();
+  await expect(settingsPage.username).toHaveValue(testUser.username);
+  await settingsPage.logout();
+  await expect(header.signInLink()).toBeVisible();
+
+  await settingsPage.goto();
+
+  await expect(unauthenticatedPage).toHaveURL('/login');
+  await expect(header.signInLink()).toBeVisible();
+});
