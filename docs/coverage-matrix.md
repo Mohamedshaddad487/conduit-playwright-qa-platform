@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 148 tests in the `ui`, `api` and `hybrid` projects (54 ui, 52 api, 42 hybrid), 5 of them `@critical`.
+- **Baseline today:** 156 tests in the `ui`, `api` and `hybrid` projects (54 ui, 60 api, 42 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -33,6 +33,7 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | K6 | Editor, new article | The duplicate-tag check is case-sensitive: `a` and `A` become two tags. | The duplicate test uses an exact duplicate and does not assert the case behaviour. |
 | K7 | API | The API does not keep the order tags were entered in (see the comment in the existing tags UI test), and the tag list is sorted by the API. | Tests compare tags as a set, never as a list. |
 | K8 | API | Behaviour the spec leaves open and the backend handles leniently: emails differing only in case, usernames with spaces, the `Bearer` scheme, following yourself, blank values on article update, `limit` of 0 or below, an invalid token on public endpoints. | Rows are marked out of scope and no test asserts them, so a later backend change cannot break a test for behaviour nobody specified. |
+| K9 | API | `GET /articles/:slug` (and the favorite response) report `author.following` as false for a reader who follows the author; the profile, article list and feed endpoints report true. | The A053 test asserts `false` today, checks the profile endpoint says `true`, and carries a comment naming K9. It fails when the backend is fixed, which is the signal to update it. |
 
 ## Rules for the future tests
 
@@ -207,19 +208,19 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Profiles | DELETE /profiles/:username/follow | **A041** Unfollowing someone not followed returns 200 (boundary) | api | Gap | low |
 | Articles | POST /articles | **A042** 201 with the article, its author and its tags | api | Covered: `tests/api/articles.spec.ts` — "creating an article returns 201 with the article, its author and its tags" | high |
 | Articles | POST /articles | **A043** Two articles with the same title get different slugs | api | Covered: `tests/api/articles.spec.ts` — "two articles with the same title get different slugs" | medium |
-| Articles | POST /articles | **A044** The slug is the title in lower case with hyphens | api | Gap (same test as A045) | low |
-| Articles | POST /articles | **A045** Without a `tagList` the article has an empty tag list | api | Gap | medium |
-| Articles | POST /articles | **A046** A tag repeated in `tagList` is stored once | api | Gap | low |
-| Articles | POST /articles | **A047** 422 for blank title, description and body, naming each field | api | Gap | medium |
-| Articles | POST /articles | **A048** 422 for a whitespace-only title (boundary) | api | Gap (same test as A047) | low |
-| Articles | POST /articles | **A049** 422 when the `article` object is missing | api | Gap | low |
-| Articles | POST /articles | **A050** 401 without a token | api | Gap | medium |
+| Articles | POST /articles | **A044** The slug is the title in lower case with hyphens | api | Covered: `tests/api/articles.spec.ts` — "an article without a tagList gets an empty tag list and a slug made from its title" | low |
+| Articles | POST /articles | **A045** Without a `tagList` the article has an empty tag list | api | Covered: `tests/api/articles.spec.ts` — "an article without a tagList gets an empty tag list and a slug made from its title" | medium |
+| Articles | POST /articles | **A046** A tag repeated in `tagList` is stored once | api | Covered: `tests/api/articles.spec.ts` — "a tag repeated in the tagList is stored once" | low |
+| Articles | POST /articles | **A047** 422 for blank title, description and body, naming each field | api | Covered: `tests/api/articles.spec.ts` — "a blank title, description and body return 422 naming each field" | medium |
+| Articles | POST /articles | **A048** 422 for a whitespace-only title (boundary) | api | Covered: `tests/api/articles.spec.ts` — "a blank title, description and body return 422 naming each field" | low |
+| Articles | POST /articles | **A049** 422 when the `article` object is missing | api | Covered: `tests/api/articles.spec.ts` — "creating an article without the article object returns 422" | low |
+| Articles | POST /articles | **A050** 401 without a token | api | Covered: `tests/api/articles.spec.ts` — "creating an article without a token returns 401 and creates nothing" | medium |
 | Articles | GET /articles/:slug | **A051** 200 with the article | api | Covered: `tests/api/articles.spec.ts` — "an article is returned by its slug" | high |
 | Articles | GET /articles/:slug | **A052** 404 for an unknown slug | api | Covered: `tests/api/articles.spec.ts` — "an unknown slug returns 404" | high |
-| Articles | GET /articles/:slug | **A053** A signed-in reader sees `favorited` and the author's `following` from their own point of view | api | Gap | medium |
+| Articles | GET /articles/:slug | **A053** A signed-in reader sees `favorited` and the author's `following` from their own point of view (see K9) | api | Covered: `tests/api/articles.spec.ts` — "a signed-in reader sees favorited from their own view, and following false for a followed author (K9)" | medium |
 | Articles | PUT /articles/:slug | **A054** The author updates the title and the article moves to a new slug | api | Covered: `tests/api/articles.spec.ts` — "the author updates an article and the new title gives it a new slug" | high |
-| Articles | PUT /articles/:slug | **A055** A partial update (body only) keeps title, slug and description | api | Gap | medium |
-| Articles | PUT /articles/:slug | **A056** A new `tagList` replaces the old tags | api | Gap | medium |
+| Articles | PUT /articles/:slug | **A055** A partial update (body only) keeps title, slug and description | api | Covered: `tests/api/articles.spec.ts` — "updating only the body keeps the title, slug and description" | medium |
+| Articles | PUT /articles/:slug | **A056** A new `tagList` replaces the old tags | api | Covered: `tests/api/articles.spec.ts` — "a new tagList on update replaces the old tags" | medium |
 | Articles | PUT /articles/:slug | **A057** 403 for another user, article unchanged | api | Covered: `tests/api/articles.spec.ts` — "updating another user's article returns 403 and leaves it unchanged" | high |
 | Articles | PUT /articles/:slug | **A058** 401 without a token | api | Gap | medium |
 | Articles | PUT /articles/:slug | **A059** 404 for an unknown slug | api | Gap | medium |
@@ -305,22 +306,22 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Login | 3 | 2 | 0 | 5 | 2 |
 | Current user | 15 | 0 | 1 | 16 | 0 |
 | Profiles | 2 | 8 | 1 | 11 | 8 |
-| Articles | 8 | 16 | 1 | 25 | 13 |
+| Articles | 18 | 6 | 1 | 25 | 5 |
 | Articles list | 11 | 0 | 2 | 13 | 0 |
 | Your Feed | 2 | 4 | 0 | 6 | 4 |
 | Favorites | 3 | 6 | 0 | 9 | 6 |
 | Comments | 4 | 11 | 0 | 15 | 10 |
 | Tags | 2 | 1 | 1 | 4 | 1 |
 | Cross-cutting | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **54** | **53** | **7** | **114** | **49** |
+| **Total** | **64** | **43** | **7** | **114** | **41** |
 
 ### New tests needed
 
-The estimate is one test per gap row, minus the 4 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
+The estimate is one test per gap row, minus the 2 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
 - **UI and hybrid:** none left: every UI row is covered or out of scope.
-- **API:** 49 new tests.
-- **Total:** 49 new tests, which would take the suite from 148 to 197 (plus the 3 smoke tests).
+- **API:** 41 new tests.
+- **Total:** 41 new tests, which would take the suite from 156 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 
