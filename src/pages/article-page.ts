@@ -13,8 +13,12 @@ export class ArticlePage {
   readonly deleteButton: Locator;
   /** The favorite toggle, whatever its state ("Favorite Article (0)" or "Unfavorite Article (1)"). */
   readonly favoriteButton: Locator;
+  /** The same favorite toggle in the controls below the article body. */
+  readonly favoriteButtonBelowBody: Locator;
   /** The Follow button for the author, shown to anyone but the author while not following. */
   readonly followButton: Locator;
+  /** The Unfollow button, shown instead of Follow once the signed-in user follows the author. */
+  readonly unfollowButton: Locator;
   readonly commentBox: Locator;
   /** The text shown instead of the comment box to a visitor who is not signed in. */
   readonly signInToComment: Locator;
@@ -36,8 +40,12 @@ export class ArticlePage {
     this.favoriteButton = page
       .getByRole('button', { name: /(Favorite|Unfavorite) Article/ })
       .first();
+    this.favoriteButtonBelowBody = page
+      .getByRole('button', { name: /(Favorite|Unfavorite) Article/ })
+      .last();
     // Case-sensitive: "Follow " never matches "Unfollow ".
     this.followButton = page.getByRole('button', { name: /Follow / }).first();
+    this.unfollowButton = page.getByRole('button', { name: /Unfollow / }).first();
     this.commentBox = page.getByPlaceholder('Write a comment...');
     this.signInToComment = page.getByText('to add comments on this article');
     // CSS last resort: comment cards have no role or label; the comment form is a card too.

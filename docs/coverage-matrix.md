@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 105 tests in the `ui`, `api` and `hybrid` projects (39 ui, 37 api, 29 hybrid), 5 of them `@critical`.
+- **Baseline today:** 113 tests in the `ui`, `api` and `hybrid` projects (39 ui, 37 api, 37 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -49,10 +49,10 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Home | Global feed | **U001** Visitor opens `/`: banner shown, Global Feed tab selected, no Your Feed tab | ui | Gap | low |
 | Home | Global feed | **U002** Signed-in user opens `/`: no banner, Your Feed and Global Feed tabs shown | ui | Gap | low |
 | Home | Global feed | **U003** An article seeded through the API is on page 1 of the global feed | hybrid | Covered: `tests/hybrid/articles.spec.ts` — "an article seeded through the API appears on page 1 of the global feed" | high |
-| Home | Article card | **U004** Card shows title, description, author, date, tags and favorites count of a seeded article | hybrid | Gap | medium |
-| Home | Article card | **U005** Title or "Read more..." opens the article page; author name opens the author profile | hybrid | Gap | medium |
-| Home | Favorite from a card | **U006** Signed-in user favorites then unfavorites from a card: count goes 0, 1, 0 and the API agrees each time | hybrid | Gap | high |
-| Home | Favorite from a card | **U007** Visitor clicks the favorite button on a card and is sent to `/register` | hybrid | Gap | medium |
+| Home | Article card | **U004** Card shows title, description, author, date, tags and favorites count of a seeded article | hybrid | Covered: `tests/hybrid/home.spec.ts` — "an article card shows the article's title, description, author, date, tags and favorites count" | medium |
+| Home | Article card | **U005** Title or "Read more..." opens the article page; author name opens the author profile | hybrid | Covered: `tests/hybrid/home.spec.ts` — "an article card's title and Read more open the article, and its author name opens the author's profile" | medium |
+| Home | Favorite from a card | **U006** Signed-in user favorites then unfavorites from a card: count goes 0, 1, 0 and the API agrees each time | hybrid | Covered: `tests/hybrid/favorites.spec.ts` — "a signed-in user favorites and then unfavorites an article from its card, confirmed through the API each time" | high |
+| Home | Favorite from a card | **U007** Visitor clicks the favorite button on a card and is sent to `/register` | hybrid | Covered: `tests/hybrid/favorites.spec.ts` — "a visitor who clicks the favorite button on an article card is sent to the sign-up page" | medium |
 | Home | Your Feed | **U008** Shows only the articles of followed authors, not the user's own | hybrid | Covered: `tests/hybrid/follows.spec.ts` — "Your Feed shows only the articles of followed authors" | high |
 | Home | Your Feed | **U009** Empty state "Your feed is empty..." for a user who follows nobody | ui | Gap | medium |
 | Home | Your Feed | **U010** Visitor who opens `/?feed=following` is sent to `/login` | ui | Covered: `tests/ui/protected-routes.spec.ts` — "a visitor who opens Your Feed is sent to the login page" | high |
@@ -124,15 +124,15 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Article page | Markdown | **U076** Script tags and event-handler attributes in the body are not executed (sanitized) | hybrid | Covered: `tests/hybrid/markdown.spec.ts` — "script tags and event-handler attributes in an article body are not executed" | high |
 | Article page | Visitor view | **U077** A visitor sees title, body, tags, author link, Follow and Favorite buttons and the existing comments without delete icons | hybrid | Covered: `tests/hybrid/articles.spec.ts` — "a visitor sees the article, its author, the follow and favorite buttons and the comments without delete icons" | medium |
 | Article page | Visitor view | **U078** A visitor sees "Sign in or sign up to add comments" and no comment box | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "a visitor who is not signed in sees no comment box on an article" | high |
-| Article page | Visitor view | **U079** A visitor clicks Favorite and is sent to `/register` | hybrid | Gap | medium |
-| Article page | Visitor view | **U080** A visitor clicks Follow and is sent to `/login` | hybrid | Gap | medium |
+| Article page | Visitor view | **U079** A visitor clicks Favorite and is sent to `/register` | hybrid | Covered: `tests/hybrid/favorites.spec.ts` — "a visitor who clicks Favorite on an article page is sent to the sign-up page" | medium |
+| Article page | Visitor view | **U080** A visitor clicks Follow and is sent to `/login` | hybrid | Covered: `tests/hybrid/follows.spec.ts` — "a visitor who clicks Follow on an article page is sent to the login page" | medium |
 | Article page | Author view | **U081** The author sees Edit and Delete and no Follow or Favorite buttons | hybrid | Covered: `tests/hybrid/articles.spec.ts` — "the author sees edit and delete controls and no follow or favorite buttons" | medium |
 | Article page | Author view | **U082** Edit opens the editor with the article | ui | Covered: `tests/ui/articles.spec.ts` — "the author edits a published article and sees the change" | high |
 | Article page | Author view | **U083** Delete removes the article, returns to `/` and the API no longer finds it | hybrid | Covered: `tests/hybrid/articles.spec.ts` — "an article deleted in the UI is no longer found through the API" | high |
 | Article page | Other user view | **U084** Another signed-in user sees Favorite and no Edit or Delete controls | hybrid | Covered: `tests/hybrid/articles.spec.ts` — "another user's article offers no edit or delete controls" | high |
 | Article page | Favorite | **U085** Favorite flips the button to "Unfavorite Article (1)" and the API count is 1 | hybrid | Covered: `tests/hybrid/favorites.spec.ts` — "an article favorited in the UI has its favorites count raised in the API" | high |
-| Article page | Favorite | **U086** Unfavorite returns the count to 0 and the API agrees; the control below the body shows the same state | hybrid | Gap | medium |
-| Article page | Follow | **U087** Follow then Unfollow the author flips the button each time and the API agrees | hybrid | Gap | medium |
+| Article page | Favorite | **U086** Unfavorite returns the count to 0 and the API agrees; the control below the body shows the same state | hybrid | Covered: `tests/hybrid/favorites.spec.ts` — "an article unfavorited in the UI is back to 0 favorites in the API and in both favorite controls" | medium |
+| Article page | Follow | **U087** Follow then Unfollow the author flips the button each time and the API agrees | hybrid | Covered: `tests/hybrid/follows.spec.ts` — "an article's author followed and then unfollowed from the article page is confirmed through the API each time" | medium |
 | Article page | Comments | **U088** Post a comment and delete it, confirmed through the API | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "a comment posted and then deleted in the UI is confirmed through the API each time" | high |
 | Article page | Comments | **U089** A newly posted comment is shown above older ones and the box is cleared; order after reload is not asserted (K5) | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "a newly posted comment is shown above the older ones and the comment box is cleared" | low |
 | Article page | Comments | **U090** An empty comment shows "body can't be blank" and adds nothing | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "an empty comment shows that the body is required and adds nothing" | medium |
@@ -285,17 +285,17 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 
 | Area | Covered | Gap | Out of scope | Rows | Estimated new tests |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Home | 6 | 15 | 2 | 23 | 14 |
+| Home | 10 | 11 | 2 | 23 | 10 |
 | Register | 7 | 0 | 2 | 9 | 0 |
 | Login | 7 | 0 | 2 | 9 | 0 |
 | Settings | 14 | 0 | 0 | 14 | 0 |
 | Editor, new article | 9 | 0 | 1 | 10 | 0 |
 | Editor, edit article | 6 | 1 | 1 | 8 | 1 |
-| Article page | 15 | 5 | 0 | 20 | 5 |
+| Article page | 19 | 1 | 0 | 20 | 1 |
 | Profile | 10 | 1 | 0 | 11 | 1 |
 | Header and navigation | 0 | 6 | 2 | 8 | 6 |
 | Unknown routes | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **74** | **29** | **10** | **113** | **28** |
+| **Total** | **82** | **21** | **10** | **113** | **20** |
 
 ### API rows by area
 
@@ -318,9 +318,9 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 
 The estimate is one test per gap row, minus the 9 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
-- **UI and hybrid:** 28 new tests (13 of them hybrid).
+- **UI and hybrid:** 20 new tests (5 of them hybrid).
 - **API:** 64 new tests.
-- **Total:** 92 new tests, which would take the suite from 105 to 197 (plus the 3 smoke tests).
+- **Total:** 84 new tests, which would take the suite from 113 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 

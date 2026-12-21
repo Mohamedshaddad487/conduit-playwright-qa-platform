@@ -53,3 +53,39 @@ test('a user followed and then unfollowed in the UI is confirmed through the API
   expect((await getProfile(api, otherUser.username)).following).toBe(false);
   await expect(authenticatedPage).toHaveURL(`/profile/${otherUser.username}`);
 });
+
+test('a visitor who clicks Follow on an article page is sent to the login page', async ({
+  unauthenticatedPage,
+  api,
+  articlePage,
+}) => {
+  const { slug, title } = await seedArticle(api.articles);
+  await articlePage.goto(slug);
+  await expect(articlePage.title).toHaveText(title);
+
+  await articlePage.followButton.click();
+
+  await expect(unauthenticatedPage).toHaveURL('/login');
+});
+
+test("an article's author followed and then unfollowed from the article page is confirmed through the API each time", async ({
+  authenticatedPage,
+  api,
+  otherApi,
+  otherUser,
+  articlePage,
+}) => {
+  const { slug, title } = await seedArticle(otherApi.articles);
+  await articlePage.goto(slug);
+  await expect(articlePage.title).toHaveText(title);
+
+  // The button flips only after the API has answered, so one API read per step is enough.
+  await articlePage.followButton.click();
+  await expect(articlePage.unfollowButton).toHaveText(`Unfollow ${otherUser.username}`);
+  expect((await getProfile(api, otherUser.username)).following).toBe(true);
+
+  await articlePage.unfollowButton.click();
+  await expect(articlePage.followButton).toHaveText(`Follow ${otherUser.username}`);
+  expect((await getProfile(api, otherUser.username)).following).toBe(false);
+  await expect(authenticatedPage).toHaveURL(`/article/${slug}`);
+});
