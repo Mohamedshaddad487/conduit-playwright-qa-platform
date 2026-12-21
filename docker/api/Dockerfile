@@ -2,7 +2,7 @@
 # Moving the pin means re-running the official Hurl spec suite and updating the third-party notices (THIRD_PARTY_NOTICES.md; checklist in docs/setup-and-maintenance.md).
 ARG API_COMMIT=0b3599256ed4acbf839f10d5cc265f09f942135e
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.403 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101 AS build
 ARG API_COMMIT
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
