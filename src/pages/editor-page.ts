@@ -22,7 +22,7 @@ export class EditorPage {
   }
 
   async publish(article: NewArticle): Promise<void> {
-    await this.fill(article);
+    await this.fillForm(article);
     await this.submit();
   }
 
@@ -30,7 +30,7 @@ export class EditorPage {
    * Fills only the given fields; tags are added one by one. When editing an existing article the
    * form fills itself after it loads, so wait for a known value (for example the title) first.
    */
-  async fill(article: Partial<NewArticle>): Promise<void> {
+  async fillForm(article: Partial<NewArticle>): Promise<void> {
     const fields: [Locator, string | undefined][] = [
       [this.title, article.title],
       [this.description, article.description],

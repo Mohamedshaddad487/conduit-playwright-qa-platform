@@ -53,7 +53,7 @@ test('the author edits an article in the editor and sees the change published', 
   await articlePage.editLink.click();
   // The editor fills itself from the article; wait for it before editing.
   await expect(editorPage.title).toHaveValue(article.title);
-  await editorPage.fill({ body });
+  await editorPage.fillForm({ body });
   await editorPage.submit();
 
   await expect(authenticatedPage).toHaveURL(`/article/${slug}`);
