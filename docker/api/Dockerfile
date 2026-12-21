@@ -1,5 +1,5 @@
 # Conduit API for the self-hosted instance, built from an exact upstream commit (the upstream pin).
-# Moving the pin means re-running the official Hurl spec suite and updating the third-party notices (THIRD_PARTY_NOTICES.md, added in a later issue).
+# Moving the pin means re-running the official Hurl spec suite and updating the third-party notices (THIRD_PARTY_NOTICES.md; checklist in docs/setup-and-maintenance.md).
 ARG API_COMMIT=0b3599256ed4acbf839f10d5cc265f09f942135e
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0.403 AS build
