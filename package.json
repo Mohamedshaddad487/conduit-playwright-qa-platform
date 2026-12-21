@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "test": "playwright test --project=ui --project=api --project=hybrid --grep-invert @quarantine --pass-with-no-tests"
+    "test": "playwright test --project=ui --project=api --project=hybrid --grep-invert @quarantine"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
