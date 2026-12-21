@@ -9,7 +9,6 @@ Each license text below is copied verbatim from the `LICENSE` file at the pinned
 - Repository: https://github.com/realworld-apps/aspnetcore-realworld-example-app
 - Pinned commit: `0b3599256ed4acbf839f10d5cc265f09f942135e`
 - License: MIT
-- Use: Built into the `api` image (`docker/api/Dockerfile`, `API_COMMIT`).
 
 License text (`LICENSE` at the pinned commit):
 
@@ -42,7 +41,6 @@ SOFTWARE.
 - Repository: https://github.com/realworld-apps/angular-realworld-example-app
 - Pinned commit: `a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c`
 - License: MIT
-- Use: Built into the `frontend` image (`docker/frontend/Dockerfile`, `FRONTEND_COMMIT`).
 
 License text (`LICENSE` at the pinned commit):
 
@@ -85,7 +83,6 @@ Google or the Angular team.
 - Repository: https://github.com/realworld-apps/realworld
 - Pinned commit: `4248dbe042138a357578c15a655a38c12abba353`
 - License: MIT
-- Use: Fetched as the `realworld` submodule of the frontend commit above and built into the `frontend` image.
 
 License text (`LICENSE` at the pinned commit):
 
