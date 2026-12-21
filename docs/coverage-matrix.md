@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 99 tests in the `ui`, `api` and `hybrid` projects (36 ui, 37 api, 26 hybrid), 5 of them `@critical`.
+- **Baseline today:** 105 tests in the `ui`, `api` and `hybrid` projects (39 ui, 37 api, 29 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -87,18 +87,18 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Login | Redirects | **U039** A signed-in user who opens `/login` is sent to `/` | ui | Covered: `tests/ui/login.spec.ts` — "a signed-in user who opens the sign-in page is sent to the home page" | high |
 | Login | Links | **U040** "Need an account?" opens `/register` | ui | Covered: `tests/ui/login.spec.ts` — ""Need an account?" on the sign-in page opens the sign-up page" | low |
 | Login | Stale session | **U041** A stored token the API rejects signs the user out: a protected route sends the visitor to `/login` | ui | Covered: `tests/ui/login.spec.ts` — "a stored token the API rejects signs the user out and a protected route opens the sign-in page" | medium |
-| Settings | Form | **U042** The form is filled with the current username, email, bio and image | ui | Gap | medium |
+| Settings | Form | **U042** The form is filled with the current username, email, bio and image | ui | Covered: `tests/ui/settings.spec.ts` — "the settings form is filled with the current username, email, bio and image" | medium |
 | Settings | Update | **U043** A bio saved in settings is shown on the profile | ui | Covered: `tests/ui/settings.spec.ts` — "a bio saved in settings is shown on the user profile" | high |
 | Settings | Update | **U044** A username change is shown on the profile and in the header | ui | Covered: `tests/ui/settings.spec.ts` — "a username changed in settings is shown on the profile and in the header" | high |
-| Settings | Update | **U045** An email change: the new email signs in through the API, the old one does not | hybrid | Gap | medium |
-| Settings | Update | **U046** An image URL change is shown as the avatar in the header and on the profile | ui | Gap | low |
-| Settings | Update | **U047** Clearing the bio leaves the profile without bio text | ui | Gap (same test as U046) | low |
+| Settings | Update | **U045** An email change: the new email signs in through the API, the old one does not | hybrid | Covered: `tests/hybrid/settings.spec.ts` — "an email changed in settings signs in through the API and the old email no longer does" | medium |
+| Settings | Update | **U046** An image URL change is shown as the avatar in the header and on the profile | ui | Covered: `tests/ui/settings.spec.ts` — "an image URL saved in settings is the avatar in the header and on the profile, and a cleared bio leaves no bio text" | low |
+| Settings | Update | **U047** Clearing the bio leaves the profile without bio text | ui | Covered: `tests/ui/settings.spec.ts` — "an image URL saved in settings is the avatar in the header and on the profile, and a cleared bio leaves no bio text" | low |
 | Settings | Update | **U048** A new password is the one that signs the user in next time | ui | Covered: `tests/ui/settings.spec.ts` — "a password changed in settings is the one that signs the user in next time" | high |
-| Settings | Update | **U049** An empty password field keeps the old password: after saving a bio the old password still signs in through the API | hybrid | Gap | high |
-| Settings | Update | **U050** Email or username already taken by another user shows the server error and stays on `/settings` | hybrid | Gap | medium |
-| Settings | Update | **U051** Malformed email shows "email is invalid" | ui | Gap (same test as U050) | low |
+| Settings | Update | **U049** An empty password field keeps the old password: after saving a bio the old password still signs in through the API | hybrid | Covered: `tests/hybrid/settings.spec.ts` — "saving settings with an empty password field keeps the old password" | high |
+| Settings | Update | **U050** Email or username already taken by another user shows the server error and stays on `/settings` | hybrid | Covered: `tests/hybrid/settings.spec.ts` — "an email or username taken by another user, or a malformed email, shows the server error and stays on settings" | medium |
+| Settings | Update | **U051** Malformed email shows "email is invalid" | ui | Covered: `tests/hybrid/settings.spec.ts` — "an email or username taken by another user, or a malformed email, shows the server error and stays on settings" | low |
 | Settings | Logout | **U052** Logging out signs the user out and returns to `/` | ui | Covered: `tests/ui/settings.spec.ts` — "logging out from settings signs the user out" | high |
-| Settings | Logout | **U053** After logging out, opening `/settings` sends the visitor to `/login` | ui | Gap | medium |
+| Settings | Logout | **U053** After logging out, opening `/settings` sends the visitor to `/login` | ui | Covered: `tests/ui/settings.spec.ts` — "after logging out, opening settings sends the visitor to the login page" | medium |
 | Settings | Access | **U054** A visitor who opens `/settings` is sent to `/login` | ui | Covered: `tests/ui/protected-routes.spec.ts` — "a visitor who opens settings is sent to the login page" | high |
 | Settings | Access | **U055** A user reaches settings from their own profile | ui | Covered: `tests/ui/profile.spec.ts` — "a user opens their settings from their own profile" | medium |
 | Editor, new article | Publish | **U056** A signed-in user publishes an article and sees it | ui | Covered: `tests/ui/articles.spec.ts` — "a signed-in user can create an article and see it published" | high |
@@ -288,14 +288,14 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Home | 6 | 15 | 2 | 23 | 14 |
 | Register | 7 | 0 | 2 | 9 | 0 |
 | Login | 7 | 0 | 2 | 9 | 0 |
-| Settings | 6 | 8 | 0 | 14 | 6 |
+| Settings | 14 | 0 | 0 | 14 | 0 |
 | Editor, new article | 9 | 0 | 1 | 10 | 0 |
 | Editor, edit article | 6 | 1 | 1 | 8 | 1 |
 | Article page | 15 | 5 | 0 | 20 | 5 |
 | Profile | 10 | 1 | 0 | 11 | 1 |
 | Header and navigation | 0 | 6 | 2 | 8 | 6 |
 | Unknown routes | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **66** | **37** | **10** | **113** | **34** |
+| **Total** | **74** | **29** | **10** | **113** | **28** |
 
 ### API rows by area
 
@@ -318,9 +318,9 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 
 The estimate is one test per gap row, minus the 9 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
-- **UI and hybrid:** 34 new tests (16 of them hybrid).
+- **UI and hybrid:** 28 new tests (13 of them hybrid).
 - **API:** 64 new tests.
-- **Total:** 98 new tests, which would take the suite from 99 to 197 (plus the 3 smoke tests).
+- **Total:** 92 new tests, which would take the suite from 105 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 
