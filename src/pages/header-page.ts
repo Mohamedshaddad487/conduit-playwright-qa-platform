@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 export type AuthState = 'authenticated' | 'unauthenticated' | 'unknown';
 
 /** The site navigation bar. Locators and reads only; assertions stay in the tests. */
-export class Header {
+export class HeaderPage {
   constructor(private readonly page: Page) {}
 
   /** The signed-in user's link in the nav bar; it shows the username. */

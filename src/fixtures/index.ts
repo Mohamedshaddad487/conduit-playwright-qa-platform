@@ -5,7 +5,7 @@ import { UsersClient } from '../clients/users-client';
 import { uniqueNewUser } from '../data/users';
 import { ArticlePage } from '../pages/article-page';
 import { EditorPage } from '../pages/editor-page';
-import { Header } from '../pages/header-page';
+import { HeaderPage } from '../pages/header-page';
 import { LoginPage } from '../pages/login-page';
 import { RegisterPage } from '../pages/register-page';
 import type { NewUser, UserEnvelope } from '../types/api';
@@ -47,7 +47,7 @@ interface Fixtures {
   loginPage: LoginPage;
   editorPage: EditorPage;
   articlePage: ArticlePage;
-  header: Header;
+  header: HeaderPage;
 }
 
 export const test = base.extend<Fixtures>({
@@ -123,7 +123,7 @@ export const test = base.extend<Fixtures>({
   },
 
   header: async ({ page }, use) => {
-    await use(new Header(page));
+    await use(new HeaderPage(page));
   },
 });
 
