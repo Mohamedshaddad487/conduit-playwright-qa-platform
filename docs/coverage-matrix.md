@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 74 tests in the `ui`, `api` and `hybrid` projects (23 ui, 37 api, 14 hybrid), 5 of them `@critical`.
+- **Baseline today:** 82 tests in the `ui`, `api` and `hybrid` projects (23 ui, 37 api, 22 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -120,13 +120,13 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Editor, edit article | Not found | **U072** An unknown slug shows an empty form and no error (known bug K4); the test states what is shown today | ui | Gap | low |
 | Editor, edit article | Save | **U073** Blank values on an existing article | ui | Out of scope: the API ignores blank values on update, so the UI shows no error; unspecified behaviour (K8), not asserted | low |
 | Article page | Content | **U074** Title, body and tags of a published article | ui | Covered: `tests/ui/articles.spec.ts` — "an article published with tags shows them on the article page" | high |
-| Article page | Markdown | **U075** Headings, bold text, links and lists in the body are rendered as HTML | hybrid | Gap | high |
-| Article page | Markdown | **U076** Script tags and event-handler attributes in the body are not executed (sanitized) | hybrid | Gap | high |
-| Article page | Visitor view | **U077** A visitor sees title, body, tags, author link, Follow and Favorite buttons and the existing comments without delete icons | hybrid | Gap | medium |
+| Article page | Markdown | **U075** Headings, bold text, links and lists in the body are rendered as HTML | hybrid | Covered: `tests/hybrid/markdown.spec.ts` — "headings, bold text, links and lists in an article body are rendered as HTML" | high |
+| Article page | Markdown | **U076** Script tags and event-handler attributes in the body are not executed (sanitized) | hybrid | Covered: `tests/hybrid/markdown.spec.ts` — "script tags and event-handler attributes in an article body are not executed" | high |
+| Article page | Visitor view | **U077** A visitor sees title, body, tags, author link, Follow and Favorite buttons and the existing comments without delete icons | hybrid | Covered: `tests/hybrid/articles.spec.ts` — "a visitor sees the article, its author, the follow and favorite buttons and the comments without delete icons" | medium |
 | Article page | Visitor view | **U078** A visitor sees "Sign in or sign up to add comments" and no comment box | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "a visitor who is not signed in sees no comment box on an article" | high |
 | Article page | Visitor view | **U079** A visitor clicks Favorite and is sent to `/register` | hybrid | Gap | medium |
 | Article page | Visitor view | **U080** A visitor clicks Follow and is sent to `/login` | hybrid | Gap | medium |
-| Article page | Author view | **U081** The author sees Edit and Delete and no Follow or Favorite buttons | hybrid | Gap | medium |
+| Article page | Author view | **U081** The author sees Edit and Delete and no Follow or Favorite buttons | hybrid | Covered: `tests/hybrid/articles.spec.ts` — "the author sees edit and delete controls and no follow or favorite buttons" | medium |
 | Article page | Author view | **U082** Edit opens the editor with the article | ui | Covered: `tests/ui/articles.spec.ts` — "the author edits a published article and sees the change" | high |
 | Article page | Author view | **U083** Delete removes the article, returns to `/` and the API no longer finds it | hybrid | Covered: `tests/hybrid/articles.spec.ts` — "an article deleted in the UI is no longer found through the API" | high |
 | Article page | Other user view | **U084** Another signed-in user sees Favorite and no Edit or Delete controls | hybrid | Covered: `tests/hybrid/articles.spec.ts` — "another user's article offers no edit or delete controls" | high |
@@ -134,10 +134,10 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Article page | Favorite | **U086** Unfavorite returns the count to 0 and the API agrees; the control below the body shows the same state | hybrid | Gap | medium |
 | Article page | Follow | **U087** Follow then Unfollow the author flips the button each time and the API agrees | hybrid | Gap | medium |
 | Article page | Comments | **U088** Post a comment and delete it, confirmed through the API | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "a comment posted and then deleted in the UI is confirmed through the API each time" | high |
-| Article page | Comments | **U089** A newly posted comment is shown above older ones and the box is cleared; order after reload is not asserted (K5) | hybrid | Gap | low |
-| Article page | Comments | **U090** An empty comment shows "body can't be blank" and adds nothing | hybrid | Gap | medium |
-| Article page | Comments | **U091** Only the comment's author sees the delete icon: the user's own comment has it, another user's comment does not | hybrid | Gap | high |
-| Article page | Comments | **U092** A comment containing HTML is shown as plain text | hybrid | Gap | medium |
+| Article page | Comments | **U089** A newly posted comment is shown above older ones and the box is cleared; order after reload is not asserted (K5) | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "a newly posted comment is shown above the older ones and the comment box is cleared" | low |
+| Article page | Comments | **U090** An empty comment shows "body can't be blank" and adds nothing | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "an empty comment shows that the body is required and adds nothing" | medium |
+| Article page | Comments | **U091** Only the comment's author sees the delete icon: the user's own comment has it, another user's comment does not | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "only the comment's author sees its delete icon" | high |
+| Article page | Comments | **U092** A comment containing HTML is shown as plain text | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "a comment containing HTML is shown as plain text" | medium |
 | Article page | Not found | **U093** An unknown slug shows no article and no error (known bug K3); the test states what is shown today | ui | Gap | low |
 | Profile | Header | **U094** A visitor sees the username, bio and the default avatar of a user without an image | ui | Gap | medium |
 | Profile | My Posts tab | **U095** The default tab lists the user's own articles and not other users' | hybrid | Gap | high |
@@ -291,11 +291,11 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Settings | 6 | 8 | 0 | 14 | 6 |
 | Editor, new article | 9 | 0 | 1 | 10 | 0 |
 | Editor, edit article | 6 | 1 | 1 | 8 | 1 |
-| Article page | 7 | 13 | 0 | 20 | 13 |
+| Article page | 15 | 5 | 0 | 20 | 5 |
 | Profile | 2 | 9 | 0 | 11 | 9 |
 | Header and navigation | 0 | 6 | 2 | 8 | 6 |
 | Unknown routes | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **41** | **62** | **10** | **113** | **59** |
+| **Total** | **49** | **54** | **10** | **113** | **51** |
 
 ### API rows by area
 
@@ -318,9 +318,9 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 
 The estimate is one test per gap row, minus the 9 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
-- **UI and hybrid:** 59 new tests (28 of them hybrid).
+- **UI and hybrid:** 51 new tests (20 of them hybrid).
 - **API:** 64 new tests.
-- **Total:** 123 new tests, which would take the suite from 74 to 197 (plus the 3 smoke tests).
+- **Total:** 115 new tests, which would take the suite from 82 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 

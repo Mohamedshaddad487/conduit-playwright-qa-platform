@@ -1,6 +1,6 @@
 import { expect, test } from '../../src/fixtures';
 import { seedArticle } from '../../src/data/articles';
-import { uniqueCommentBody } from '../../src/data/comments';
+import { seedComment, uniqueCommentBody } from '../../src/data/comments';
 import type { ApiClients } from '../../src/fixtures';
 import type { Comment, CommentsEnvelope } from '../../src/types/api';
 
@@ -48,4 +48,79 @@ test('a visitor who is not signed in sees no comment box on an article', async (
   await expect(articlePage.title).toHaveText(title);
   await expect(articlePage.signInToComment).toBeVisible();
   await expect(articlePage.commentBox).toBeHidden();
+});
+
+test('a newly posted comment is shown above the older ones and the comment box is cleared', async ({
+  authenticatedPage,
+  api,
+  otherApi,
+  articlePage,
+}) => {
+  const { slug, title } = await seedArticle(otherApi.articles);
+  const older = await seedComment(otherApi.comments, slug);
+  const body = uniqueCommentBody();
+  await articlePage.goto(slug);
+  await expect(articlePage.title).toHaveText(title);
+  await expect(articlePage.comment(older.body)).toBeVisible();
+
+  await articlePage.postComment(body);
+
+  // Only the order right after posting: after a reload the list is oldest first (known quirk K5).
+  await expect(articlePage.commentTexts).toHaveText([body, older.body]);
+  await expect(articlePage.commentBox).toHaveValue('');
+  expect((await listComments(api, slug)).map((c) => c.body).sort()).toEqual(
+    [body, older.body].sort(),
+  );
+  await expect(authenticatedPage).toHaveURL(`/article/${slug}`);
+});
+
+test('an empty comment shows that the body is required and adds nothing', async ({
+  authenticatedPage,
+  api,
+  otherApi,
+  articlePage,
+}) => {
+  const { slug, title } = await seedArticle(otherApi.articles);
+  await articlePage.goto(slug);
+  await expect(articlePage.title).toHaveText(title);
+
+  await articlePage.postComment('');
+
+  await expect(articlePage.commentErrors()).toHaveText(["body can't be blank"]);
+  await expect(articlePage.commentTexts).toHaveCount(0);
+  expect(await listComments(api, slug)).toEqual([]);
+  await expect(authenticatedPage).toHaveURL(`/article/${slug}`);
+});
+
+test("only the comment's author sees its delete icon", async ({
+  authenticatedPage,
+  api,
+  otherApi,
+  articlePage,
+}) => {
+  const { slug, title } = await seedArticle(otherApi.articles);
+  const own = await seedComment(api.comments, slug);
+  const others = await seedComment(otherApi.comments, slug);
+
+  await articlePage.goto(slug);
+
+  await expect(authenticatedPage).toHaveURL(`/article/${slug}`);
+  await expect(articlePage.title).toHaveText(title);
+  await expect(articlePage.comment(own.body)).toBeVisible();
+  await expect(articlePage.comment(others.body)).toBeVisible();
+  await expect(articlePage.commentDeleteIcon(own.body)).toBeVisible();
+  await expect(articlePage.commentDeleteIcon(others.body)).toHaveCount(0);
+});
+
+test('a comment containing HTML is shown as plain text', async ({ page, api, articlePage }) => {
+  const { slug, title } = await seedArticle(api.articles);
+  const body = `<b>${uniqueCommentBody()}</b>`;
+  await seedComment(api.comments, slug, body);
+
+  await articlePage.goto(slug);
+
+  await expect(articlePage.title).toHaveText(title);
+  await expect(articlePage.comment(body)).toBeVisible();
+  await expect(articlePage.comment(body).locator('b')).toHaveCount(0);
+  await expect(page).toHaveURL(`/article/${slug}`);
 });
