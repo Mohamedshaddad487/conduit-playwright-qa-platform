@@ -135,6 +135,49 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  # Not a required check, and never on pull requests. Needs no Docker: it targets the public demo.
+  # Uploads no artifacts and uses only the list and github reporters (ADR 0002): a failing test's
+  # call log could expose the smoke password, and workflow artifacts are public.
+  smoke:
+    name: smoke
+    needs: static
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # continue-on-error keeps the job and the workflow green; the next step reports the outcome.
+      - name: Run smoke tests
+        id: smoke
+        continue-on-error: true
+        run: npm run test:smoke
+        env:
+          SMOKE_USER_EMAIL: ${{ secrets.SMOKE_USER_EMAIL }}
+          SMOKE_USER_PASSWORD: ${{ secrets.SMOKE_USER_PASSWORD }}
+      - name: Report the smoke outcome
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then
+            echo "::warning title=Smoke (non-blocking)::Smoke passed against the public demo. A login test with missing credentials is skipped, see the step log."
+            echo "### Smoke: passed (non-blocking)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning title=Smoke (non-blocking)::Smoke did not pass against the public demo (step outcome: $OUTCOME). The workflow stays green."
+            echo "### Smoke: FAILED, non-blocking" >> "$GITHUB_STEP_SUMMARY"
+            echo "The step outcome was \`$OUTCOME\`. See the Run smoke tests step log. No artifacts are uploaded by design." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   # The only job with pages: write and id-token: write. Deploys only from a push to main, also when
   # the regression tests failed (the failing report is the point); not when regression was skipped or cancelled.
   pages:

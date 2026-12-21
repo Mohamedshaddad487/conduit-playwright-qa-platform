@@ -11,6 +11,11 @@ export class HeaderPage {
     return this.page.getByRole('navigation').getByRole('link', { name: username });
   }
 
+  /** The Settings link, shown only to a signed-in user; use it when the username must not be known. */
+  signedInLink(): Locator {
+    return this.page.getByRole('navigation').getByRole('link', { name: 'Settings' });
+  }
+
   /**
    * The app's debug auth-state accessor. Use it only as an extra check or to wait for
    * bootstrap, never as the only assertion. Returns 'unknown' until the app has installed it.
