@@ -42,7 +42,14 @@ test('a user with no articles and no favorites sees the empty message on both ta
   await expect(profilePage.emptyList).toBeVisible();
   await expect(profilePage.articles()).toHaveCount(0);
 
+  // Both tabs show the same message, so wait for the favorites list itself before checking it.
+  const favoritesLoaded = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/articles' &&
+      new URL(response.url()).searchParams.get('favorited') === testUser.username,
+  );
   await profilePage.favoritedPostsTab.click();
+  expect((await favoritesLoaded).status()).toBe(200);
 
   await expect(page).toHaveURL(`/profile/${testUser.username}/favorites`);
   await expect(profilePage.emptyList).toBeVisible();
