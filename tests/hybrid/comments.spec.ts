@@ -34,3 +34,18 @@ test('a comment posted and then deleted in the UI is confirmed through the API e
   expect(await listComments(api, slug)).toEqual([]);
   await expect(authenticatedPage).toHaveURL(`/article/${slug}`);
 });
+
+test('a visitor who is not signed in sees no comment box on an article', async ({
+  unauthenticatedPage,
+  api,
+  articlePage,
+}) => {
+  const { slug, title } = await seedArticle(api.articles);
+
+  await articlePage.goto(slug);
+
+  await expect(unauthenticatedPage).toHaveURL(`/article/${slug}`);
+  await expect(articlePage.title).toHaveText(title);
+  await expect(articlePage.signInToComment).toBeVisible();
+  await expect(articlePage.commentBox).toBeHidden();
+});

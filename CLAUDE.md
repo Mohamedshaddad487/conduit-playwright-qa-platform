@@ -42,3 +42,4 @@ Tests live in `tests/{ui,api,hybrid,smoke}`; support code lives in `src/{pages,c
 - Page objects go in `src/pages`, one class per page or component.
 - Every spec imports `test` and `expect` from the fixtures module.
 - UI specs that need a signed-in user request `authenticatedPage` together with the page-object fixtures (they share the same page); register, login and logout tests request `unauthenticatedPage` instead. Forgetting `authenticatedPage` makes the app redirect to login.
+- Use `unauthenticatedPage` when being signed out is the point of the test (register, login, logout, protected routes, the signed-out comment box) and plain `page` for public pages where authentication is not the subject (feeds, tags).
