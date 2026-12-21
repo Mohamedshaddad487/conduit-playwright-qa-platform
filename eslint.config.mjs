@@ -7,11 +7,17 @@ export default tseslint.config(
   eslint.configs.recommended,
   tseslint.configs.recommended,
   {
+    files: ['tests/**/*.ts', 'src/**/*.ts'],
+    plugins: { playwright },
+  },
+  {
     files: ['tests/**/*.ts'],
-    ...playwright.configs['flat/recommended'],
+    rules: playwright.configs['flat/recommended'].rules,
+  },
+  {
+    // No fixed sleeps, no network-idle waits, no forced actions, in tests and support code.
+    files: ['tests/**/*.ts', 'src/**/*.ts'],
     rules: {
-      ...playwright.configs['flat/recommended'].rules,
-      // No fixed sleeps, no network-idle waits, no forced actions.
       'playwright/no-wait-for-timeout': 'error',
       'playwright/no-networkidle': 'error',
       'playwright/no-force-option': 'error',

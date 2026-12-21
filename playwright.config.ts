@@ -2,10 +2,10 @@ import { defineConfig, devices } from '@playwright/test';
 
 const isCI = !!process.env.CI;
 
-const baseURL = process.env.BASE_URL ?? 'http://localhost:4200';
-const apiURL = process.env.API_URL ?? 'http://localhost:8080';
-const smokeBaseURL = process.env.SMOKE_BASE_URL ?? 'https://demo.realworld.show';
-const smokeApiURL = process.env.SMOKE_API_URL ?? 'https://api.realworld.show';
+const baseURL = process.env.BASE_URL || 'http://localhost:4200';
+const apiURL = process.env.API_URL || 'http://localhost:8080';
+const smokeBaseURL = process.env.SMOKE_BASE_URL || 'https://demo.realworld.show';
+const smokeApiURL = process.env.SMOKE_API_URL || 'https://api.realworld.show';
 
 // Reporters are global in Playwright, not per project. The smoke job must pass
 // `--reporter=list,github` so no HTML report is produced for the public demo (ADR 0002).
