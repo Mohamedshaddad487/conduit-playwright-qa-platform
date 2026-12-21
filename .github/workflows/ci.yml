@@ -105,6 +105,19 @@ jobs:
           path: playwright-report/
           retention-days: 14
           if-no-files-found: warn
+      # Non-fatal: the script warns and writes a placeholder page on failure, and always exits 0.
+      - name: Generate the Allure report
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: node scripts/allure-report.ts allure-results allure-report
+      - name: Upload Allure report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: regression-allure-report
+          path: allure-report/
+          retention-days: 14
+          if-no-files-found: warn
       - name: Upload Allure results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -131,7 +144,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: read
       pages: write
       id-token: write
     concurrency:
@@ -146,33 +158,17 @@ jobs:
         with:
           name: regression-playwright-report
           path: site/playwright
-      - name: Check out the repository (Allure setup, non-fatal)
-        continue-on-error: true
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up Node (Allure setup, non-fatal)
-        continue-on-error: true
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      # No lifecycle scripts: this job holds the Pages deploy permissions.
-      - name: Install dependencies (Allure setup, non-fatal)
-        continue-on-error: true
-        run: npm ci --ignore-scripts
-      # A missing artifact is not fatal: the generate step then writes the placeholder page.
-      - name: Download the Allure results
+      # A missing artifact is not fatal: the fallback below writes the placeholder page.
+      - name: Download the Allure report
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: regression-allure-results
-          path: allure-results
-      # Non-fatal: on failure it warns and writes a placeholder, so the HTML report still deploys.
-      - name: Generate the Allure report
+          name: regression-allure-report
+          path: site/allure
+      - name: Placeholder if the Allure report is missing
         run: |
-          node scripts/allure-report.ts allure-results site/allure || echo "::warning::Allure script could not run"
           if [ ! -f site/allure/index.html ]; then
+            echo "::warning::Allure report missing, publishing a placeholder"
             mkdir -p site/allure
             echo '<!doctype html><title>Allure report unavailable</title><h1>Allure report generation failed</h1><p>The Playwright HTML report is still available.</p>' > site/allure/index.html
           fi
