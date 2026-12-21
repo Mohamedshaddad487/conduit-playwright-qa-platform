@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 183 tests in the `ui`, `api` and `hybrid` projects (54 ui, 87 api, 42 hybrid), 5 of them `@critical`.
+- **Baseline today:** 191 tests in the `ui`, `api` and `hybrid` projects (54 ui, 95 api, 42 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -195,17 +195,17 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Current user | PUT /user | **A028** A partial update leaves the other fields unchanged | api | Covered: `tests/api/user.spec.ts` — "a partial update with the user's own email changes only the fields sent" | low |
 | Current user | PUT /user | **A029** 422 for null username, email or password | api | Covered: `tests/api/user.spec.ts` — "a blank or null username, email or password returns 422 and changes nothing" | low |
 | Current user | Authorization | **A030** The `Bearer` scheme is accepted by the backend | api | Out of scope: the spec defines only `Token`; asserting the lenient behaviour would pin a quirk (K8) | low |
-| Profiles | GET /profiles/:username | **A031** 200 for a visitor, `following` false | api | Gap | medium |
-| Profiles | GET /profiles/:username | **A032** 404 for an unknown username | api | Gap | medium |
+| Profiles | GET /profiles/:username | **A031** 200 for a visitor, `following` false | api | Covered: `tests/api/profiles.spec.ts` — "a visitor gets a profile with following false" | medium |
+| Profiles | GET /profiles/:username | **A032** 404 for an unknown username | api | Covered: `tests/api/profiles.spec.ts` — "an unknown username returns 404" | medium |
 | Profiles | POST /profiles/:username/follow | **A033** 200 and `following` true | api | Covered: `tests/api/follows.spec.ts` — "following a user marks their profile as followed" | high |
-| Profiles | POST /profiles/:username/follow | **A034** 401 without a token | api | Gap | medium |
-| Profiles | POST /profiles/:username/follow | **A035** 404 for an unknown username | api | Gap | medium |
-| Profiles | POST /profiles/:username/follow | **A036** Following twice stays followed with 200 (idempotent, boundary) | api | Gap | low |
+| Profiles | POST /profiles/:username/follow | **A034** 401 without a token | api | Covered: `tests/api/follows.spec.ts` — "following without a token returns 401" | medium |
+| Profiles | POST /profiles/:username/follow | **A035** 404 for an unknown username | api | Covered: `tests/api/follows.spec.ts` — "following an unknown username returns 404" | medium |
+| Profiles | POST /profiles/:username/follow | **A036** Following twice stays followed with 200 (idempotent, boundary) | api | Covered: `tests/api/follows.spec.ts` — "following a user twice keeps them followed, and one unfollow ends it" | low |
 | Profiles | POST /profiles/:username/follow | **A037** Following yourself | api | Out of scope: the backend accepts it (200); the spec is silent (K8), so it is not asserted | low |
 | Profiles | DELETE /profiles/:username/follow | **A038** 200 and `following` false | api | Covered: `tests/api/follows.spec.ts` — "unfollowing a followed user marks their profile as not followed" | high |
-| Profiles | DELETE /profiles/:username/follow | **A039** 401 without a token | api | Gap | medium |
-| Profiles | DELETE /profiles/:username/follow | **A040** 404 for an unknown username | api | Gap | low |
-| Profiles | DELETE /profiles/:username/follow | **A041** Unfollowing someone not followed returns 200 (boundary) | api | Gap | low |
+| Profiles | DELETE /profiles/:username/follow | **A039** 401 without a token | api | Covered: `tests/api/follows.spec.ts` — "unfollowing without a token returns 401 and keeps the follow" | medium |
+| Profiles | DELETE /profiles/:username/follow | **A040** 404 for an unknown username | api | Covered: `tests/api/follows.spec.ts` — "unfollowing an unknown username returns 404" | low |
+| Profiles | DELETE /profiles/:username/follow | **A041** Unfollowing someone not followed returns 200 (boundary) | api | Covered: `tests/api/follows.spec.ts` — "unfollowing a user who is not followed returns 200 with following false" | low |
 | Articles | POST /articles | **A042** 201 with the article, its author and its tags | api | Covered: `tests/api/articles.spec.ts` — "creating an article returns 201 with the article, its author and its tags" | high |
 | Articles | POST /articles | **A043** Two articles with the same title get different slugs | api | Covered: `tests/api/articles.spec.ts` — "two articles with the same title get different slugs" | medium |
 | Articles | POST /articles | **A044** The slug is the title in lower case with hyphens | api | Covered: `tests/api/articles.spec.ts` — "an article without a tagList gets an empty tag list and a slug made from its title" | low |
@@ -305,7 +305,7 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Register | 4 | 4 | 1 | 9 | 4 |
 | Login | 3 | 2 | 0 | 5 | 2 |
 | Current user | 15 | 0 | 1 | 16 | 0 |
-| Profiles | 2 | 8 | 1 | 11 | 8 |
+| Profiles | 10 | 0 | 1 | 11 | 0 |
 | Articles | 24 | 0 | 1 | 25 | 0 |
 | Articles list | 11 | 0 | 2 | 13 | 0 |
 | Your Feed | 6 | 0 | 0 | 6 | 0 |
@@ -313,15 +313,15 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Comments | 15 | 0 | 0 | 15 | 0 |
 | Tags | 3 | 0 | 1 | 4 | 0 |
 | Cross-cutting | 1 | 0 | 0 | 1 | 0 |
-| **Total** | **93** | **14** | **7** | **114** | **14** |
+| **Total** | **101** | **6** | **7** | **114** | **6** |
 
 ### New tests needed
 
 The estimate is one test per gap row, minus the 0 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
 - **UI and hybrid:** none left: every UI row is covered or out of scope.
-- **API:** 14 new tests.
-- **Total:** 14 new tests, which would take the suite from 183 to 197 (plus the 3 smoke tests).
+- **API:** 6 new tests.
+- **Total:** 6 new tests, which would take the suite from 191 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 
