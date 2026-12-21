@@ -48,6 +48,10 @@ export interface Profile {
   following: boolean;
 }
 
+export interface ProfileEnvelope {
+  profile: Profile;
+}
+
 export interface Article {
   slug: string;
   title: string;

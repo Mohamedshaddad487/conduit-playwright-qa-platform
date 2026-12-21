@@ -20,4 +20,13 @@ export class ArticlesClient {
   delete(slug: string): Promise<APIResponse> {
     return this.request.delete(`/api/articles/${encodeURIComponent(slug)}`);
   }
+
+  /** Favorites the article as the user the request's token belongs to. */
+  favorite(slug: string): Promise<APIResponse> {
+    return this.request.post(`/api/articles/${encodeURIComponent(slug)}/favorite`);
+  }
+
+  unfavorite(slug: string): Promise<APIResponse> {
+    return this.request.delete(`/api/articles/${encodeURIComponent(slug)}/favorite`);
+  }
 }

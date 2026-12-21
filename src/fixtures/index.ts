@@ -2,6 +2,7 @@ import { test as base, expect } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { ArticlesClient } from '../clients/articles-client';
 import { CommentsClient } from '../clients/comments-client';
+import { ProfilesClient } from '../clients/profiles-client';
 import { TagsClient } from '../clients/tags-client';
 import { UsersClient } from '../clients/users-client';
 import { uniqueNewUser } from '../data/users';
@@ -21,6 +22,7 @@ const TOKEN_STORAGE_KEY = 'jwtToken';
 export interface ApiClients {
   articles: ArticlesClient;
   comments: CommentsClient;
+  profiles: ProfilesClient;
   users: UsersClient;
   tags: TagsClient;
 }
@@ -33,6 +35,7 @@ function clientsFor(request: APIRequestContext): ApiClients {
   return {
     articles: new ArticlesClient(request),
     comments: new CommentsClient(request),
+    profiles: new ProfilesClient(request),
     users: new UsersClient(request),
     tags: new TagsClient(request),
   };
