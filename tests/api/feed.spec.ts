@@ -209,3 +209,58 @@ test('a signed-in reader sees favorited true only on the articles they favorited
     [notFavorited?.slug, false, 0],
   ]);
 });
+
+test('Your Feed of a user who follows nobody is empty with a count of 0', async ({ api }) => {
+  // The user's own article must not show up in their own feed either.
+  await seedArticle(api.articles);
+
+  const response = await api.articles.feed();
+
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toEqual({ articles: [], articlesCount: 0 });
+});
+
+test('Your Feed lists newest first and pages with limit and offset', async ({
+  api,
+  otherApi,
+  otherUser,
+}) => {
+  const [oldest, middle, newest] = await seedArticlesInOrder(otherApi.articles, 3);
+  expect((await api.profiles.follow(otherUser.username)).status()).toBe(200);
+
+  const first = await api.articles.feed({ limit: 2, offset: 0 });
+  const second = await api.articles.feed({ limit: 2, offset: 2 });
+
+  expect(first.status()).toBe(200);
+  expect(second.status()).toBe(200);
+  const firstPage = (await first.json()) as ArticlesEnvelope;
+  const secondPage = (await second.json()) as ArticlesEnvelope;
+  expect(firstPage.articles.map((a) => a.slug)).toEqual([newest?.slug, middle?.slug]);
+  expect(secondPage.articles.map((a) => a.slug)).toEqual([oldest?.slug]);
+  expect([firstPage.articlesCount, secondPage.articlesCount]).toEqual([3, 3]);
+});
+
+test("after unfollowing an author, the author's articles leave Your Feed", async ({
+  api,
+  otherApi,
+  otherUser,
+}) => {
+  const { slug } = await seedArticle(otherApi.articles);
+  expect((await api.profiles.follow(otherUser.username)).status()).toBe(200);
+  const before = (await (await api.articles.feed()).json()) as ArticlesEnvelope;
+  expect(before.articles.map((a) => a.slug)).toEqual([slug]);
+
+  expect((await api.profiles.unfollow(otherUser.username)).status()).toBe(200);
+
+  const response = await api.articles.feed();
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toEqual({ articles: [], articlesCount: 0 });
+});
+
+test('Your Feed with an invalid token returns 401', async ({ apiAs }) => {
+  const invalidTokenApi = await apiAs('not-a-valid-token');
+
+  const response = await invalidTokenApi.articles.feed();
+
+  expect(response.status()).toBe(401);
+});

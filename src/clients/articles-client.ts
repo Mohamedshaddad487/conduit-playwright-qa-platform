@@ -44,7 +44,7 @@ export class ArticlesClient {
   }
 
   /** Your Feed: articles by the authors the request's user follows, newest first. */
-  feed(): Promise<APIResponse> {
-    return this.request.get('/api/articles/feed');
+  feed(query: Pick<ArticleListQuery, 'limit' | 'offset'> = {}): Promise<APIResponse> {
+    return this.request.get('/api/articles/feed', { params: { ...query } });
   }
 }
