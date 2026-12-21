@@ -29,6 +29,11 @@ updates:
     ignore:
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # typescript-eslint's peer range does not yet allow TypeScript 7 (npm ci
+      # fails with ERESOLVE), so we stay on the current major until it does.
+      # Remove this ignore then.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   # Ignore major bumps of the node image (we stay on Node 24 LTS) and of the
   # dotnet images (the .NET major is tied to the upstream API target framework).
