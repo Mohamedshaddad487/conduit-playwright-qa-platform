@@ -30,5 +30,25 @@ services:
       retries: 12
       start_period: 10s
 
+  frontend:
+    image: conduit-qa/frontend:local
+    build:
+      context: docker/frontend
+      args:
+        # The origin the browser calls for the API. It is baked into the frontend image at build time,
+        # so changing API_URL requires a rebuild (npm run stack:up rebuilds).
+        API_URL: ${API_URL:-http://localhost:8080}
+    ports:
+      - '4200:80'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1/']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
 volumes:
   conduit-data:
