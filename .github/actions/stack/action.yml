@@ -12,6 +12,9 @@ runs:
         # Compose requires the variable to parse the file; the build never reads it, so a placeholder
         # is enough here. The real key is generated in the next step.
         Jwt__SigningKey: build-time-placeholder-not-a-secret
+        # No build-record artifact: the only artifact a run uploads is the Playwright report.
+        DOCKER_BUILD_RECORD_UPLOAD: 'false'
+        DOCKER_BUILD_SUMMARY: 'false'
       with:
         source: .
         files: docker-compose.yml
