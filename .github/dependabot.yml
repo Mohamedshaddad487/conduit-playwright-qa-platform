@@ -12,6 +12,7 @@ updates:
     groups:
       github-actions:
         patterns: ['*']
+        update-types: ['minor', 'patch']
 
   - package-ecosystem: npm
     directory: /
@@ -23,8 +24,11 @@ updates:
     groups:
       npm:
         patterns: ['*']
+        update-types: ['minor', 'patch']
 
-  # Stay on Node 24 LTS: ignore major bumps of the node image only.
+  # Ignore major bumps of the node image (we stay on Node 24 LTS) and of the
+  # dotnet images (the .NET major is tied to the upstream API target framework).
+  # Majors of other images (bun, nginx) arrive as individual PRs.
   # The upstream API and frontend commit pins (ARG lines) are not Dependabot
   # targets and move only by hand, see docs/setup-and-maintenance.md.
   - package-ecosystem: docker
@@ -39,6 +43,11 @@ updates:
     groups:
       docker:
         patterns: ['*']
+        update-types: ['minor', 'patch']
     ignore:
       - dependency-name: node
+        update-types: ['version-update:semver-major']
+      - dependency-name: mcr.microsoft.com/dotnet/sdk
+        update-types: ['version-update:semver-major']
+      - dependency-name: mcr.microsoft.com/dotnet/aspnet
         update-types: ['version-update:semver-major']

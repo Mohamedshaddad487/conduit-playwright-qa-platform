@@ -20,10 +20,10 @@ A pin is the commit `ARG` in `docker/api/Dockerfile` (`API_COMMIT`) or `docker/f
 
 ## Dependency updates
 
-Dependabot (`.github/dependabot.yml`) opens one grouped pull request per ecosystem each month, labelled `dependencies`, with at most 3 open per ecosystem. It covers GitHub Actions, npm and the Docker base images. It does not cover NuGet, and it never touches the upstream API and frontend commit pins.
+Dependabot (`.github/dependabot.yml`) opens one grouped pull request per ecosystem each month for minor and patch updates, labelled `dependencies`, with at most 3 open per ecosystem. It covers GitHub Actions, npm and the Docker base images. It does not cover NuGet, and it never touches the upstream API and frontend commit pins.
 
 - **Security updates** are immediate and separate from the monthly version updates. Review and merge them as soon as they arrive.
 - **Upstream pins** move only through the "Moving an upstream pin" checklist above, never through Dependabot.
 - **Playwright bumps** (`@playwright/test`, `allure-playwright`) need a regression run before merging.
-- **Major bumps** are reviewed by hand. The `node` Docker image ignores major updates because we stay on Node 24 LTS (`.nvmrc`).
+- **Major bumps** come as separate individual pull requests and are reviewed by hand. The `node` and `mcr.microsoft.com/dotnet` (`sdk`, `aspnet`) Docker images ignore major updates: we stay on Node 24 LTS (`.nvmrc`), and the .NET major is tied to the upstream API target framework. Majors of bun and nginx are allowed.
 - **Every Dependabot PR** needs the `static` and `critical` checks green before merging.
