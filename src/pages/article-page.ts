@@ -19,7 +19,8 @@ export class ArticlePage {
     this.title = page.getByRole('heading', { level: 1 });
     // CSS last resort: the rendered markdown has no role or label of its own.
     this.body = page.locator('.article-content');
-    this.tags = this.body.getByRole('listitem');
+    // CSS last resort: the tag pills share the article content with the rendered markdown.
+    this.tags = page.locator('.article-content .tag-list li');
     this.editLink = page.getByRole('link', { name: /Edit Article$/ }).first();
     this.deleteButton = page.getByRole('button', { name: /Delete Article$/ }).first();
     this.favoriteButton = page

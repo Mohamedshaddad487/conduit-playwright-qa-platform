@@ -1,13 +1,6 @@
 import { expect, test } from '../../src/fixtures';
-import { uniqueNewArticle, uniqueTag } from '../../src/data/articles';
-import type { ApiClients } from '../../src/fixtures';
-import type { Article, ArticleEnvelope, ErrorsEnvelope, NewArticle } from '../../src/types/api';
-
-async function createArticle(api: ApiClients, article: NewArticle): Promise<Article> {
-  const response = await api.articles.create(article);
-  expect(response.status()).toBe(201);
-  return ((await response.json()) as ArticleEnvelope).article;
-}
+import { seedArticle, uniqueNewArticle, uniqueTag } from '../../src/data/articles';
+import type { ArticleEnvelope, ErrorsEnvelope } from '../../src/types/api';
 
 test('creating an article returns 201 with the article, its author and its tags', async ({
   api,
@@ -26,7 +19,7 @@ test('creating an article returns 201 with the article, its author and its tags'
 });
 
 test('an article is returned by its slug', async ({ api, anonymousApi }) => {
-  const created = await createArticle(api, uniqueNewArticle());
+  const created = await seedArticle(api.articles);
 
   const response = await anonymousApi.articles.get(created.slug);
 
@@ -41,7 +34,7 @@ test('an article is returned by its slug', async ({ api, anonymousApi }) => {
 });
 
 test('the author updates an article and the new title gives it a new slug', async ({ api }) => {
-  const created = await createArticle(api, uniqueNewArticle());
+  const created = await seedArticle(api.articles);
   const changes = { title: uniqueNewArticle().title, body: 'The updated body.' };
 
   const response = await api.articles.update(created.slug, changes);
@@ -56,7 +49,7 @@ test('the author updates an article and the new title gives it a new slug', asyn
 });
 
 test('the author deletes an article and it is then not found', async ({ api }) => {
-  const created = await createArticle(api, uniqueNewArticle());
+  const created = await seedArticle(api.articles);
 
   const response = await api.articles.delete(created.slug);
 
@@ -67,8 +60,8 @@ test('the author deletes an article and it is then not found', async ({ api }) =
 test('two articles with the same title get different slugs', async ({ api }) => {
   const newArticle = uniqueNewArticle();
 
-  const first = await createArticle(api, newArticle);
-  const second = await createArticle(api, newArticle);
+  const first = await seedArticle(api.articles, newArticle);
+  const second = await seedArticle(api.articles, newArticle);
 
   expect(second.slug).not.toBe(first.slug);
   expect(second.title).toBe(first.title);
@@ -88,7 +81,7 @@ test("updating another user's article returns 403 and leaves it unchanged", asyn
   api,
   otherApi,
 }) => {
-  const created = await createArticle(api, uniqueNewArticle());
+  const created = await seedArticle(api.articles);
 
   const response = await otherApi.articles.update(created.slug, { body: 'Not the author.' });
 
@@ -102,7 +95,7 @@ test("deleting another user's article returns 403 and leaves it in place", async
   api,
   otherApi,
 }) => {
-  const created = await createArticle(api, uniqueNewArticle());
+  const created = await seedArticle(api.articles);
 
   const response = await otherApi.articles.delete(created.slug);
 

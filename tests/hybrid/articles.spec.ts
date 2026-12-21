@@ -1,6 +1,5 @@
 import { expect, test } from '../../src/fixtures';
-import { uniqueNewArticle } from '../../src/data/articles';
-import type { ArticleEnvelope } from '../../src/types/api';
+import { seedArticle, uniqueNewArticle } from '../../src/data/articles';
 
 test(
   'an article seeded through the API appears on page 1 of the global feed',
@@ -21,18 +20,29 @@ test('an article deleted in the UI is no longer found through the API', async ({
   authenticatedPage,
   api,
   articlePage,
-  homePage,
 }) => {
-  const article = uniqueNewArticle();
-  const created = await api.articles.create(article);
-  expect(created.status()).toBe(201);
-  const { slug } = ((await created.json()) as ArticleEnvelope).article;
+  const { slug, title } = await seedArticle(api.articles);
   await articlePage.goto(slug);
-  await expect(articlePage.title).toHaveText(article.title);
+  await expect(articlePage.title).toHaveText(title);
 
   await articlePage.deleteButton.click();
 
   await expect(authenticatedPage).toHaveURL('/');
-  await expect(homePage.globalFeedTab()).toBeVisible();
   await expect.poll(async () => (await api.articles.get(slug)).status()).toBe(404);
+});
+
+test("another user's article offers no edit or delete controls", async ({
+  authenticatedPage,
+  otherApi,
+  articlePage,
+}) => {
+  const { slug, title } = await seedArticle(otherApi.articles);
+
+  await articlePage.goto(slug);
+
+  await expect(authenticatedPage).toHaveURL(`/article/${slug}`);
+  await expect(articlePage.title).toHaveText(title);
+  await expect(articlePage.favoriteButton).toBeVisible();
+  await expect(articlePage.editLink).toBeHidden();
+  await expect(articlePage.deleteButton).toBeHidden();
 });

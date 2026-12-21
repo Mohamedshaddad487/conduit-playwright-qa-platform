@@ -1,6 +1,5 @@
 import { uniqueNewArticle, uniqueTag } from '../../src/data/articles';
 import { expect, test } from '../../src/fixtures';
-import type { ArticleEnvelope } from '../../src/types/api';
 
 test(
   'a signed-in user can create an article and see it published',
@@ -37,26 +36,25 @@ test('an article published with tags shows them on the article page', async ({
   }
 });
 
-test('the author edits an article in the editor and sees the change published', async ({
+test('the author edits a published article and sees the change', async ({
   authenticatedPage,
-  api,
   articlePage,
   editorPage,
 }) => {
   const article = uniqueNewArticle();
-  const created = await api.articles.create(article);
-  expect(created.status()).toBe(201);
-  const { slug } = ((await created.json()) as ArticleEnvelope).article;
   const body = 'The body after editing.';
+  await editorPage.goto();
+  await editorPage.publish(article);
+  await expect(articlePage.title).toHaveText(article.title);
+  const articleUrl = authenticatedPage.url();
 
-  await articlePage.goto(slug);
   await articlePage.editLink.click();
   // The editor fills itself from the article; wait for it before editing.
   await expect(editorPage.title).toHaveValue(article.title);
   await editorPage.fillForm({ body });
   await editorPage.submit();
 
-  await expect(authenticatedPage).toHaveURL(`/article/${slug}`);
+  await expect(authenticatedPage).toHaveURL(articleUrl);
   await expect(articlePage.title).toHaveText(article.title);
   await expect(articlePage.body).toHaveText(body);
 });
@@ -69,25 +67,10 @@ test('an empty article form is not published and shows the missing fields', asyn
 
   await editorPage.submit();
 
-  await expect(editorPage.errors()).toContainText("title can't be blank");
+  await expect(editorPage.errors().getByRole('listitem')).toHaveText([
+    "title can't be blank",
+    "description can't be blank",
+    "body can't be blank",
+  ]);
   await expect(authenticatedPage).toHaveURL('/editor');
-});
-
-test("another user's article offers no edit or delete controls", async ({
-  authenticatedPage,
-  otherApi,
-  articlePage,
-}) => {
-  const article = uniqueNewArticle();
-  const created = await otherApi.articles.create(article);
-  expect(created.status()).toBe(201);
-  const { slug } = ((await created.json()) as ArticleEnvelope).article;
-
-  await articlePage.goto(slug);
-
-  await expect(authenticatedPage).toHaveURL(`/article/${slug}`);
-  await expect(articlePage.title).toHaveText(article.title);
-  await expect(articlePage.favoriteButton).toBeVisible();
-  await expect(articlePage.editLink).toBeHidden();
-  await expect(articlePage.deleteButton).toBeHidden();
 });
