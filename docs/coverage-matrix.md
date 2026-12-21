@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 113 tests in the `ui`, `api` and `hybrid` projects (39 ui, 37 api, 37 hybrid), 5 of them `@critical`.
+- **Baseline today:** 123 tests in the `ui`, `api` and `hybrid` projects (44 ui, 37 api, 42 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -46,29 +46,29 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 
 | Area | Item | Scenario | Level | Status | Priority |
 | --- | --- | --- | --- | --- | --- |
-| Home | Global feed | **U001** Visitor opens `/`: banner shown, Global Feed tab selected, no Your Feed tab | ui | Gap | low |
-| Home | Global feed | **U002** Signed-in user opens `/`: no banner, Your Feed and Global Feed tabs shown | ui | Gap | low |
+| Home | Global feed | **U001** Visitor opens `/`: banner shown, Global Feed tab selected, no Your Feed tab | ui | Covered: `tests/ui/home.spec.ts` — "a visitor on the home page sees the banner and the Global Feed tab selected, and no Your Feed tab" | low |
+| Home | Global feed | **U002** Signed-in user opens `/`: no banner, Your Feed and Global Feed tabs shown | ui | Covered: `tests/ui/home.spec.ts` — "a signed-in user on the home page sees the Your Feed and Global Feed tabs and no banner" | low |
 | Home | Global feed | **U003** An article seeded through the API is on page 1 of the global feed | hybrid | Covered: `tests/hybrid/articles.spec.ts` — "an article seeded through the API appears on page 1 of the global feed" | high |
 | Home | Article card | **U004** Card shows title, description, author, date, tags and favorites count of a seeded article | hybrid | Covered: `tests/hybrid/home.spec.ts` — "an article card shows the article's title, description, author, date, tags and favorites count" | medium |
 | Home | Article card | **U005** Title or "Read more..." opens the article page; author name opens the author profile | hybrid | Covered: `tests/hybrid/home.spec.ts` — "an article card's title and Read more open the article, and its author name opens the author's profile" | medium |
 | Home | Favorite from a card | **U006** Signed-in user favorites then unfavorites from a card: count goes 0, 1, 0 and the API agrees each time | hybrid | Covered: `tests/hybrid/favorites.spec.ts` — "a signed-in user favorites and then unfavorites an article from its card, confirmed through the API each time" | high |
 | Home | Favorite from a card | **U007** Visitor clicks the favorite button on a card and is sent to `/register` | hybrid | Covered: `tests/hybrid/favorites.spec.ts` — "a visitor who clicks the favorite button on an article card is sent to the sign-up page" | medium |
 | Home | Your Feed | **U008** Shows only the articles of followed authors, not the user's own | hybrid | Covered: `tests/hybrid/follows.spec.ts` — "Your Feed shows only the articles of followed authors" | high |
-| Home | Your Feed | **U009** Empty state "Your feed is empty..." for a user who follows nobody | ui | Gap | medium |
+| Home | Your Feed | **U009** Empty state "Your feed is empty..." for a user who follows nobody | ui | Covered: `tests/ui/home.spec.ts` — "Your Feed of a user who follows nobody shows the empty-feed message" | medium |
 | Home | Your Feed | **U010** Visitor who opens `/?feed=following` is sent to `/login` | ui | Covered: `tests/ui/protected-routes.spec.ts` — "a visitor who opens Your Feed is sent to the login page" | high |
-| Home | Your Feed | **U011** Reloading `/?feed=following` keeps the Your Feed tab selected and the list loaded (see K1) | ui | Gap | low |
-| Home | Your Feed | **U012** Eleven followed articles give two pages; page 2 keeps `feed=following` in the URL (see K1) | hybrid | Gap | medium |
+| Home | Your Feed | **U011** Reloading `/?feed=following` keeps the Your Feed tab selected and the list loaded (see K1) | ui | Covered: `tests/ui/home.spec.ts` — "reloading Your Feed keeps the Your Feed tab selected and its list loaded" | low |
+| Home | Your Feed | **U012** Eleven followed articles give two pages; page 2 keeps `feed=following` in the URL (see K1) | hybrid | Covered: `tests/hybrid/pagination.spec.ts` — "eleven articles from followed authors spread Your Feed over two pages and page 2 keeps the feed in the URL" | medium |
 | Home | Tag sidebar | **U013** A new article's tag is listed under Popular Tags (the tag filter test clicks it) | hybrid | Covered: `tests/hybrid/tags.spec.ts` — "the tag filter shows only the articles with that tag" | medium |
 | Home | Tag sidebar | **U014** Empty sidebar message "No tags are here... yet." | hybrid | Out of scope: needs a database with no tags; the shared stack always has some after the first article | low |
 | Home | Tag filter | **U015** Clicking a tag goes to `/tag/:tag` and lists only the articles with that tag (see K1) | hybrid | Covered: `tests/hybrid/tags.spec.ts` — "the tag filter shows only the articles with that tag" | high |
-| Home | Tag filter | **U016** Opening `/tag/:tag` directly (deep link) shows the filtered list and the tag tab (see K1) | hybrid | Gap | medium |
-| Home | Tag filter | **U017** A tag with no articles (`/tag/unknown`) shows "No articles are here... yet." | ui | Gap | medium |
-| Home | Tag filter | **U018** Clicking Global Feed while a tag is selected leaves the filter and lists the unfiltered feed | hybrid | Gap | low |
+| Home | Tag filter | **U016** Opening `/tag/:tag` directly (deep link) shows the filtered list and the tag tab (see K1) | hybrid | Covered: `tests/hybrid/tags.spec.ts` — "a tag page opened directly shows the tag tab and only the articles with that tag" | medium |
+| Home | Tag filter | **U017** A tag with no articles (`/tag/unknown`) shows "No articles are here... yet." | ui | Covered: `tests/ui/home.spec.ts` — "a tag no article carries shows the empty-list message, also on a page beyond the last" | medium |
+| Home | Tag filter | **U018** Clicking Global Feed while a tag is selected leaves the filter and lists the unfiltered feed | hybrid | Covered: `tests/hybrid/tags.spec.ts` — "clicking Global Feed while a tag is selected leaves the filter and lists the unfiltered feed" | low |
 | Home | Empty state | **U019** Empty global feed message | ui | Out of scope: the global feed is never empty on the shared stack; the same empty-state component is covered by the unknown-tag row | low |
 | Home | Pagination | **U020** Eleven articles under one tag give two pages, the oldest on page 2 | hybrid | Covered: `tests/hybrid/pagination.spec.ts` — "eleven articles under one tag spread over two pages, the oldest on page 2" | high |
-| Home | Pagination | **U021** Exactly ten articles give one page button (boundary) | hybrid | Gap | low |
-| Home | Pagination | **U022** `?page=2` on a tag route is kept on reload and marks button 2 active | hybrid | Gap | medium |
-| Home | Pagination | **U023** A page beyond the last (`/tag/unknown?page=9`) shows the empty state without an error | ui | Gap (same test as U017) | low |
+| Home | Pagination | **U021** Exactly ten articles give one page button (boundary) | hybrid | Covered: `tests/hybrid/pagination.spec.ts` — "exactly ten articles under one tag fit on one page with a single page button" | low |
+| Home | Pagination | **U022** `?page=2` on a tag route is kept on reload and marks button 2 active | hybrid | Covered: `tests/hybrid/pagination.spec.ts` — "page 2 of a tag is kept on reload and its page button is marked active" | medium |
+| Home | Pagination | **U023** A page beyond the last (`/tag/unknown?page=9`) shows the empty state without an error | ui | Covered: `tests/ui/home.spec.ts` — "a tag no article carries shows the empty-list message, also on a page beyond the last" | low |
 | Register | Sign up | **U024** A visitor registers and lands on the home feed signed in | ui | Covered: `tests/ui/register.spec.ts` — "a visitor can register and is signed in on the home feed" | high |
 | Register | Sign up | **U025** The session survives a reload | ui | Covered: `tests/ui/register.spec.ts` — "a registered visitor stays signed in after reloading the page" | high |
 | Register | Sign up | **U026** Email already taken: "email has already been taken" shown, stays on `/register` | ui | Covered: `tests/ui/register.spec.ts` — "registering with an email already taken shows an error and stays on the form" | medium |
@@ -285,7 +285,7 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 
 | Area | Covered | Gap | Out of scope | Rows | Estimated new tests |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Home | 10 | 11 | 2 | 23 | 10 |
+| Home | 21 | 0 | 2 | 23 | 0 |
 | Register | 7 | 0 | 2 | 9 | 0 |
 | Login | 7 | 0 | 2 | 9 | 0 |
 | Settings | 14 | 0 | 0 | 14 | 0 |
@@ -295,7 +295,7 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Profile | 10 | 1 | 0 | 11 | 1 |
 | Header and navigation | 0 | 6 | 2 | 8 | 6 |
 | Unknown routes | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **82** | **21** | **10** | **113** | **20** |
+| **Total** | **93** | **10** | **10** | **113** | **10** |
 
 ### API rows by area
 
@@ -318,9 +318,9 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 
 The estimate is one test per gap row, minus the 9 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
-- **UI and hybrid:** 20 new tests (5 of them hybrid).
+- **UI and hybrid:** 10 new tests (none of them hybrid).
 - **API:** 64 new tests.
-- **Total:** 84 new tests, which would take the suite from 113 to 197 (plus the 3 smoke tests).
+- **Total:** 74 new tests, which would take the suite from 123 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 
