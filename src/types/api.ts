@@ -26,3 +26,9 @@ export interface UserEnvelope {
 export interface TagsEnvelope {
   tags: string[];
 }
+
+export interface NewArticle {
+  title: string;
+  description: string;
+  body: string;
+}

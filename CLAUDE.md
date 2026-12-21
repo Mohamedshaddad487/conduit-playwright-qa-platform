@@ -40,3 +40,4 @@ Tests live in `tests/{ui,api,hybrid,smoke}`; support code lives in `src/{pages,c
 - Spec files are named by feature (for example `articles.spec.ts`) inside the layer folder.
 - Page objects go in `src/pages`, one class per page or component.
 - Every spec imports `test` and `expect` from the fixtures module.
+- UI specs that need a signed-in user request `authenticatedPage` together with the page-object fixtures (they share the same page); register, login and logout tests request `unauthenticatedPage` instead. Forgetting `authenticatedPage` makes the app redirect to login.
