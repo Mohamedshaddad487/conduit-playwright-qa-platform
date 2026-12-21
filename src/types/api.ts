@@ -32,3 +32,17 @@ export interface NewArticle {
   description: string;
   body: string;
 }
+
+/** The fields `PUT /api/user` accepts; send only those being changed. */
+export interface UserUpdate {
+  username?: string;
+  email?: string;
+  password?: string;
+  bio?: string;
+  image?: string;
+}
+
+/** The API's validation and error body, for example `{ errors: { email: ['has already been taken'] } }`. */
+export interface ErrorsEnvelope {
+  errors: Record<string, string[]>;
+}

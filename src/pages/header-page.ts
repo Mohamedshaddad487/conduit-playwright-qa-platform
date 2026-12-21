@@ -8,12 +8,17 @@ export class HeaderPage {
 
   /** The signed-in user's link in the nav bar; it shows the username. */
   profileLink(username: string): Locator {
-    return this.page.getByRole('navigation').getByRole('link', { name: username });
+    return this.page.getByRole('navigation').getByRole('link', { name: username, exact: true });
   }
 
   /** The Settings link, shown only to a signed-in user; use it when the username must not be known. */
   signedInLink(): Locator {
     return this.page.getByRole('navigation').getByRole('link', { name: 'Settings' });
+  }
+
+  /** The Sign in link, shown only to a visitor who is not signed in. */
+  signInLink(): Locator {
+    return this.page.getByRole('navigation').getByRole('link', { name: 'Sign in' });
   }
 
   /**

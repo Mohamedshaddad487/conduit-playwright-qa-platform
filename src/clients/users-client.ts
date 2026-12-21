@@ -1,5 +1,5 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import type { LoginCredentials, NewUser } from '../types/api';
+import type { LoginCredentials, NewUser, UserUpdate } from '../types/api';
 
 /** The users resource. Returns raw responses; assertions stay in the tests. */
 export class UsersClient {
@@ -11,5 +11,15 @@ export class UsersClient {
 
   login(credentials: LoginCredentials): Promise<APIResponse> {
     return this.request.post('/api/users/login', { data: { user: credentials } });
+  }
+
+  /** The user the request's token belongs to. */
+  current(): Promise<APIResponse> {
+    return this.request.get('/api/user');
+  }
+
+  /** Updates the user the request's token belongs to. */
+  update(user: UserUpdate): Promise<APIResponse> {
+    return this.request.put('/api/user', { data: { user } });
   }
 }

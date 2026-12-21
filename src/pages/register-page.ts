@@ -25,4 +25,10 @@ export class RegisterPage {
     await this.password.fill(user.password);
     await this.submit.click();
   }
+
+  /** The server's validation errors shown above the form, for example "email has already been taken". */
+  errors(): Locator {
+    // The only list on the page without links: the nav bar lists hold links.
+    return this.page.getByRole('list').filter({ hasNot: this.page.getByRole('link') });
+  }
 }
