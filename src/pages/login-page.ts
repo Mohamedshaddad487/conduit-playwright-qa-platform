@@ -22,4 +22,9 @@ export class LoginPage {
     await this.password.fill(credentials.password);
     await this.submit.click();
   }
+
+  /** The server's validation errors shown above the form, for example "credentials invalid". */
+  errors(): Locator {
+    return this.page.getByRole('list').filter({ hasText: /invalid|required|taken/i });
+  }
 }

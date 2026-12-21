@@ -29,6 +29,10 @@ test('the smoke account can sign in', async ({ unauthenticatedPage, loginPage, h
   await loginPage.goto();
   await loginPage.login(credentials!);
 
+  // Wait for either outcome, then name a rejected login so the log says why (the error text holds
+  // no credentials).
+  await expect(header.signedInLink().or(loginPage.errors()).first()).toBeVisible();
+  await expect(loginPage.errors(), 'the demo rejected the smoke account').toBeHidden();
   await expect(unauthenticatedPage).toHaveURL('/');
   await expect(header.signedInLink()).toBeVisible();
 });
