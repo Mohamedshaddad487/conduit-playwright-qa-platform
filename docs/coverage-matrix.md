@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 141 tests in the `ui`, `api` and `hybrid` projects (54 ui, 45 api, 42 hybrid), 5 of them `@critical`.
+- **Baseline today:** 148 tests in the `ui`, `api` and `hybrid` projects (54 ui, 52 api, 42 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -184,15 +184,15 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Current user | PUT /user | **A018** Bio and image update is returned by the next GET | api | Covered: `tests/api/user.spec.ts` — "updating the bio and image is returned by the next current-user call" | high |
 | Current user | PUT /user | **A019** 409 for an email already taken | api | Covered: `tests/api/user.spec.ts` — "updating the email to one already taken returns 409" | high |
 | Current user | PUT /user | **A020** 401 without a token | api | Covered: `tests/api/user.spec.ts` — "updating the user without a token returns 401" | high |
-| Current user | PUT /user | **A021** A new username is returned by the next GET and its profile is found under the new name | api | Gap | medium |
-| Current user | PUT /user | **A022** 409 for a username already taken | api | Gap | medium |
-| Current user | PUT /user | **A023** 422 for a blank username or a blank email | api | Gap | medium |
-| Current user | PUT /user | **A024** 422 for a malformed email | api | Gap | medium |
-| Current user | PUT /user | **A025** 422 for a password shorter than 8 characters | api | Gap | medium |
-| Current user | PUT /user | **A026** A new password signs in and the old one returns 401 | api | Gap | high |
-| Current user | PUT /user | **A027** Sending the user's own current email is accepted (boundary) | api | Gap (same test as A028) | low |
-| Current user | PUT /user | **A028** A partial update leaves the other fields unchanged | api | Gap | low |
-| Current user | PUT /user | **A029** 422 for null username, email or password | api | Gap (same test as A023) | low |
+| Current user | PUT /user | **A021** A new username is returned by the next GET and its profile is found under the new name | api | Covered: `tests/api/user.spec.ts` — "a new username is returned by the next current-user call and the profile moves to it" | medium |
+| Current user | PUT /user | **A022** 409 for a username already taken | api | Covered: `tests/api/user.spec.ts` — "updating the username to one already taken returns 409 and keeps the old one" | medium |
+| Current user | PUT /user | **A023** 422 for a blank username or a blank email | api | Covered: `tests/api/user.spec.ts` — "a blank or null username, email or password returns 422 and changes nothing" | medium |
+| Current user | PUT /user | **A024** 422 for a malformed email | api | Covered: `tests/api/user.spec.ts` — "a malformed email returns 422 and keeps the old email" | medium |
+| Current user | PUT /user | **A025** 422 for a password shorter than 8 characters | api | Covered: `tests/api/user.spec.ts` — "a password shorter than 8 characters returns 422 and the old password still signs in" | medium |
+| Current user | PUT /user | **A026** A new password signs in and the old one returns 401 | api | Covered: `tests/api/user.spec.ts` — "after a password change the new password signs in and the old one returns 401" | high |
+| Current user | PUT /user | **A027** Sending the user's own current email is accepted (boundary) | api | Covered: `tests/api/user.spec.ts` — "a partial update with the user's own email changes only the fields sent" | low |
+| Current user | PUT /user | **A028** A partial update leaves the other fields unchanged | api | Covered: `tests/api/user.spec.ts` — "a partial update with the user's own email changes only the fields sent" | low |
+| Current user | PUT /user | **A029** 422 for null username, email or password | api | Covered: `tests/api/user.spec.ts` — "a blank or null username, email or password returns 422 and changes nothing" | low |
 | Current user | Authorization | **A030** The `Bearer` scheme is accepted by the backend | api | Out of scope: the spec defines only `Token`; asserting the lenient behaviour would pin a quirk (K8) | low |
 | Profiles | GET /profiles/:username | **A031** 200 for a visitor, `following` false | api | Gap | medium |
 | Profiles | GET /profiles/:username | **A032** 404 for an unknown username | api | Gap | medium |
@@ -303,7 +303,7 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Register | 4 | 4 | 1 | 9 | 4 |
 | Login | 3 | 2 | 0 | 5 | 2 |
-| Current user | 6 | 9 | 1 | 16 | 7 |
+| Current user | 15 | 0 | 1 | 16 | 0 |
 | Profiles | 2 | 8 | 1 | 11 | 8 |
 | Articles | 8 | 16 | 1 | 25 | 13 |
 | Articles list | 11 | 0 | 2 | 13 | 0 |
@@ -312,15 +312,15 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Comments | 4 | 11 | 0 | 15 | 10 |
 | Tags | 2 | 1 | 1 | 4 | 1 |
 | Cross-cutting | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **45** | **62** | **7** | **114** | **56** |
+| **Total** | **54** | **53** | **7** | **114** | **49** |
 
 ### New tests needed
 
-The estimate is one test per gap row, minus the 6 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
+The estimate is one test per gap row, minus the 4 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
 - **UI and hybrid:** none left: every UI row is covered or out of scope.
-- **API:** 56 new tests.
-- **Total:** 56 new tests, which would take the suite from 141 to 197 (plus the 3 smoke tests).
+- **API:** 49 new tests.
+- **Total:** 49 new tests, which would take the suite from 148 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 

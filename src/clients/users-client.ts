@@ -18,8 +18,11 @@ export class UsersClient {
     return this.request.get('/api/user');
   }
 
-  /** Updates the user the request's token belongs to. */
-  update(user: UserUpdate): Promise<APIResponse> {
+  /**
+   * Updates the user the request's token belongs to. Raw values, `null` included, are for tests
+   * of the API's own validation of the update.
+   */
+  update(user: UserUpdate | Record<string, string | null>): Promise<APIResponse> {
     return this.request.put('/api/user', { data: { user } });
   }
 }
