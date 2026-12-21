@@ -13,8 +13,8 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# timeout-minutes: about 3 times the slowest measured successful run, rounded up to 5 minutes (stack jobs 20 because of
-# the cold image cache). Measured values and sources: docs/setup-and-maintenance.md, "CI values".
+# timeout-minutes: about 3 times the slowest measured successful run, rounded up to 5 minutes. Stack jobs use 20 (cold
+# image cache) and smoke 10 (public demo latency). Values and sources: docs/setup-and-maintenance.md, "CI values".
 jobs:
   # Job names `static` and `critical` are frozen: they become the required checks on main.
   static:
@@ -187,7 +187,7 @@ jobs:
     needs: static
     if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
