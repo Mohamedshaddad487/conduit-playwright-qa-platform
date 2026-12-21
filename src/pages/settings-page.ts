@@ -3,11 +3,11 @@ import type { UserUpdate } from '../types/api';
 
 /** The user settings form. Locators and actions only; assertions stay in the tests. */
 export class SettingsPage {
-  readonly image: Locator;
+  private readonly image: Locator;
   readonly username: Locator;
-  readonly bio: Locator;
-  readonly email: Locator;
-  readonly newPassword: Locator;
+  private readonly bio: Locator;
+  private readonly email: Locator;
+  private readonly newPassword: Locator;
   private readonly updateButton: Locator;
   private readonly logoutButton: Locator;
 

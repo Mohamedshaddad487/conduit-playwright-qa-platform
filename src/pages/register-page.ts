@@ -28,7 +28,7 @@ export class RegisterPage {
 
   /** The server's validation errors shown above the form, for example "email has already been taken". */
   errors(): Locator {
-    // CSS last resort: the error list has no label, and the nav bar holds other lists.
-    return this.page.locator('.error-messages');
+    // The only list on the page without links: the nav bar lists hold links.
+    return this.page.getByRole('list').filter({ hasNot: this.page.getByRole('link') });
   }
 }

@@ -57,3 +57,29 @@ test('logging out from settings signs the user out', async ({
   await expect(header.signInLink()).toBeVisible();
   await expect(header.profileLink(testUser.username)).toBeHidden();
 });
+
+test('a password changed in settings is the one that signs the user in next time', async ({
+  unauthenticatedPage,
+  loginPage,
+  settingsPage,
+  header,
+  testUser,
+}) => {
+  const { password } = uniqueNewUser();
+  // Signed in through the form: the authenticatedPage token would come back on every navigation.
+  await loginPage.goto();
+  await loginPage.login(testUser);
+  await header.signedInLink().click();
+  await expect(settingsPage.username).toHaveValue(testUser.username);
+  await settingsPage.update({ password });
+  await expect(unauthenticatedPage).toHaveURL(`/profile/${testUser.username}`);
+  await header.signedInLink().click();
+  await settingsPage.logout();
+  await expect(header.signInLink()).toBeVisible();
+
+  await loginPage.goto();
+  await loginPage.login({ email: testUser.email, password });
+
+  await expect(unauthenticatedPage).toHaveURL('/');
+  await expect(header.profileLink(testUser.username)).toBeVisible();
+});

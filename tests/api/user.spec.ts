@@ -1,4 +1,5 @@
 import { expect, test } from '../../src/fixtures';
+import { uniqueNewUser } from '../../src/data/users';
 import type { ErrorsEnvelope, UserEnvelope } from '../../src/types/api';
 
 test('the current user is returned for a valid token', async ({ api, testUser }) => {
@@ -19,19 +20,18 @@ test('updating the bio and image is returned by the next current-user call', asy
   expect(response.status()).toBe(200);
   const updated = (await response.json()) as UserEnvelope;
   expect(updated.user).toMatchObject(update);
-  const { user } = (await (await api.users.current()).json()) as UserEnvelope;
+  const current = await api.users.current();
+  expect(current.status()).toBe(200);
+  const { user } = (await current.json()) as UserEnvelope;
   expect(user).toMatchObject(update);
 });
 
-test('updating the email to one already taken returns 409', async ({
-  api,
-  anonymousApi,
-  newUser,
-}) => {
-  const other = await anonymousApi.users.register(newUser);
+test('updating the email to one already taken returns 409', async ({ api, anonymousApi }) => {
+  const otherUser = uniqueNewUser();
+  const other = await anonymousApi.users.register(otherUser);
   expect(other.status()).toBe(201);
 
-  const response = await api.users.update({ email: newUser.email });
+  const response = await api.users.update({ email: otherUser.email });
 
   expect(response.status()).toBe(409);
   const body = (await response.json()) as ErrorsEnvelope;
