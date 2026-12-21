@@ -8,13 +8,18 @@ const smokeBaseURL = process.env.SMOKE_BASE_URL || 'https://demo.realworld.show'
 const smokeApiURL = process.env.SMOKE_API_URL || 'https://api.realworld.show';
 
 // Reporters are global in Playwright, not per project. The smoke job must pass
-// `--reporter=list,github` so no HTML report is produced for the public demo (ADR 0002).
+// `--reporter=list,github` so no HTML or JSON report is produced for the public demo (ADR 0002).
 export default defineConfig({
   retries: isCI ? 1 : 0,
   workers: isCI ? 2 : undefined,
   forbidOnly: isCI,
   reporter: isCI
-    ? [['list'], ['github'], ['html', { open: 'never' }]]
+    ? [
+        ['list'],
+        ['github'],
+        ['html', { open: 'never' }],
+        ['json', { outputFile: 'test-results/results.json' }],
+      ]
     : [['list'], ['html', { open: 'never' }]],
   timeout: 30_000,
   expect: { timeout: 5_000 },
