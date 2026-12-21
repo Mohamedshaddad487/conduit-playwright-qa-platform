@@ -39,6 +39,7 @@ export default defineConfig({
       testDir: './tests/api',
       fullyParallel: true,
       use: { baseURL: apiURL },
+      metadata: { apiURL },
     },
     {
       name: 'hybrid',
