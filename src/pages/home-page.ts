@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { ArticleCard } from './article-card';
 
 /** The home page and its global feed. Locators and actions only; assertions stay in the tests. */
 export class HomePage {
@@ -6,6 +7,19 @@ export class HomePage {
 
   async goto(): Promise<void> {
     await this.page.goto('/');
+  }
+
+  /** Opens the feed filtered by one tag, as a deep link. */
+  async gotoTag(tag: string): Promise<void> {
+    await this.page.goto(`/tag/${encodeURIComponent(tag)}`);
+  }
+
+  /** The preview card of one article in the feed, found by its exact title. */
+  articleCard(title: string): ArticleCard {
+    // CSS last resort: a preview card has no role or label of its own.
+    return new ArticleCard(
+      this.page.locator('.article-preview').filter({ has: this.feedArticle(title) }),
+    );
   }
 
   /** An article preview in the feed, found by its exact title. */
