@@ -14,5 +14,5 @@
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["playwright.config.ts", "eslint.config.mjs", "tests/**/*.ts"]
+  "include": ["playwright.config.ts", "tests/**/*.ts"]
 }

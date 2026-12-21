@@ -7,6 +7,8 @@ const apiURL = process.env.API_URL ?? 'http://localhost:8080';
 const smokeBaseURL = process.env.SMOKE_BASE_URL ?? 'https://demo.realworld.show';
 const smokeApiURL = process.env.SMOKE_API_URL ?? 'https://api.realworld.show';
 
+// Reporters are global in Playwright, not per project. The smoke job must pass
+// `--reporter=list,github` so no HTML report is produced for the public demo (ADR 0002).
 export default defineConfig({
   retries: isCI ? 1 : 0,
   workers: isCI ? 2 : undefined,
@@ -29,6 +31,7 @@ export default defineConfig({
       testDir: './tests/ui',
       fullyParallel: true,
       use: { ...devices['Desktop Chrome'], baseURL },
+      metadata: { apiURL },
     },
     {
       // No browser: API tests use the request fixture only.
@@ -42,6 +45,7 @@ export default defineConfig({
       testDir: './tests/hybrid',
       fullyParallel: true,
       use: { ...devices['Desktop Chrome'], baseURL },
+      metadata: { apiURL },
     },
     {
       // Opt-in, read-only checks against the public demo. Never records trace or video.
