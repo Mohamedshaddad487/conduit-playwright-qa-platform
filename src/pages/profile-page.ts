@@ -46,6 +46,14 @@ export class ProfilePage {
     return this.page.getByRole('heading', { level: 1, name: title, exact: true });
   }
 
+  /**
+   * The error lists above the profile, for example when it fails to load; an error is one list item.
+   */
+  errors(): Locator {
+    // The only lists without links: the nav bar and tab lists hold links.
+    return this.page.getByRole('list').filter({ hasNot: this.page.getByRole('link') });
+  }
+
   /** Every article preview in the selected tab, whatever its title. */
   articles(): Locator {
     return this.page.getByRole('link', { name: /Read more/ });

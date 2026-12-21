@@ -103,9 +103,12 @@ test('an unknown username shows a blank profile page and no error', async ({
   await profilePage.goto(username);
 
   expect((await profileLoaded).status()).toBe(404);
-  // Known bug K3: the 404 is not shown as an error, so the page stays blank. This asserts what a
-  // user sees today; when the app shows a not-found message this test fails, which is the signal
-  // to update it.
+  // Known bug K3: the 404 body has no `errors` field the page can read, so the page renders an
+  // empty error list and nothing else. This asserts what a user sees today; when the app shows a
+  // not-found message this test fails, which is the signal to update it.
+  // The empty list appears only once the app has handled the 404, so the checks below are final.
+  await expect(profilePage.errors()).toHaveCount(1);
+  await expect(profilePage.errors().getByRole('listitem')).toHaveCount(0);
   await expect(layout.routedPage).toBeEmpty();
   await expect(profilePage.username).toHaveCount(0);
   await expect(layout.footer).toBeVisible();

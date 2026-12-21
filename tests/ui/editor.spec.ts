@@ -107,9 +107,13 @@ test('an unknown slug in the editor shows an empty form and no error', async ({
     (response) => new URL(response.url()).pathname === `/api/articles/${slug}`,
   );
 
+  // The failed load ends as an uncaught error, after which the app changes nothing more.
+  const loadFailed = authenticatedPage.waitForEvent('pageerror');
+
   await editorPage.goto(slug);
 
   expect((await articleLoaded).status()).toBe(404);
+  await loadFailed;
   // Known bug K4: the 404 is not shown, so the editor of an unknown article looks like a new one.
   // This asserts what a user sees today; when the app shows an error this test fails, which is the
   // signal to update it.
