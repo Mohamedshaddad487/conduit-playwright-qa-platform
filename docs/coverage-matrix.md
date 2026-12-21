@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 176 tests in the `ui`, `api` and `hybrid` projects (54 ui, 80 api, 42 hybrid), 5 of them `@critical`.
+- **Baseline today:** 183 tests in the `ui`, `api` and `hybrid` projects (54 ui, 87 api, 42 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -222,15 +222,15 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Articles | PUT /articles/:slug | **A055** A partial update (body only) keeps title, slug and description | api | Covered: `tests/api/articles.spec.ts` — "updating only the body keeps the title, slug and description" | medium |
 | Articles | PUT /articles/:slug | **A056** A new `tagList` replaces the old tags | api | Covered: `tests/api/articles.spec.ts` — "a new tagList on update replaces the old tags" | medium |
 | Articles | PUT /articles/:slug | **A057** 403 for another user, article unchanged | api | Covered: `tests/api/articles.spec.ts` — "updating another user's article returns 403 and leaves it unchanged" | high |
-| Articles | PUT /articles/:slug | **A058** 401 without a token | api | Gap | medium |
-| Articles | PUT /articles/:slug | **A059** 404 for an unknown slug | api | Gap | medium |
+| Articles | PUT /articles/:slug | **A058** 401 without a token | api | Covered: `tests/api/articles.spec.ts` — "updating an article without a token returns 401 and leaves it unchanged" | medium |
+| Articles | PUT /articles/:slug | **A059** 404 for an unknown slug | api | Covered: `tests/api/articles.spec.ts` — "updating an unknown slug returns 404" | medium |
 | Articles | PUT /articles/:slug | **A060** Blank values in an update | api | Out of scope: the backend ignores them and returns 200; the spec is silent (K8), so it is not asserted | low |
 | Articles | DELETE /articles/:slug | **A061** 204, then the article is not found | api | Covered: `tests/api/articles.spec.ts` — "the author deletes an article and it is then not found" | high |
 | Articles | DELETE /articles/:slug | **A062** 403 for another user, article stays | api | Covered: `tests/api/articles.spec.ts` — "deleting another user's article returns 403 and leaves it in place" | high |
-| Articles | DELETE /articles/:slug | **A063** 401 without a token | api | Gap | medium |
-| Articles | DELETE /articles/:slug | **A064** 404 for an unknown slug | api | Gap | medium |
-| Articles | DELETE /articles/:slug | **A065** Deleting a second time returns 404 (boundary) | api | Gap (same test as A064) | low |
-| Articles | DELETE /articles/:slug | **A066** An article with comments and favorites is deleted with 204 and its comments endpoint then returns 404 | api | Gap | medium |
+| Articles | DELETE /articles/:slug | **A063** 401 without a token | api | Covered: `tests/api/articles.spec.ts` — "deleting an article without a token returns 401 and leaves it in place" | medium |
+| Articles | DELETE /articles/:slug | **A064** 404 for an unknown slug | api | Covered: `tests/api/articles.spec.ts` — "deleting an unknown slug, or an article a second time, returns 404" | medium |
+| Articles | DELETE /articles/:slug | **A065** Deleting a second time returns 404 (boundary) | api | Covered: `tests/api/articles.spec.ts` — "deleting an unknown slug, or an article a second time, returns 404" | low |
+| Articles | DELETE /articles/:slug | **A066** An article with comments and favorites is deleted with 204 and its comments endpoint then returns 404 | api | Covered: `tests/api/articles.spec.ts` — "an article with comments and favorites is deleted, and its comments are then not found" | medium |
 | Articles list | GET /articles | **A067** The unfiltered list returns the newest article first with `articlesCount`, and list items carry no `body` | api | Covered: `tests/api/feed.spec.ts` — "the unfiltered global feed lists the newest article first, counts all and omits bodies" | medium |
 | Articles list | GET /articles?author= | **A068** Only that author's articles, newest first | api | Covered: `tests/api/feed.spec.ts` — "the global feed lists an author's articles newest first" | high |
 | Articles list | GET /articles?tag= | **A069** Only articles with that tag | api | Covered: `tests/api/tags.spec.ts` — "filtering the global feed by tag returns only the articles with that tag" | high |
@@ -276,9 +276,9 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Comments | DELETE /articles/:slug/comments/:id | **A109** 422 for a non-numeric id | api | Covered: `tests/api/comments.spec.ts` — "deleting a comment with a non-numeric id returns 422" | low |
 | Tags | GET /tags | **A110** 200 with a list of tags, no token needed | api | Covered: `tests/api/tags.spec.ts` — "tags endpoint returns 200 with a list of tags" | high |
 | Tags | GET /tags | **A111** A new article's tags are listed | api | Covered: `tests/api/tags.spec.ts` — "the tag list includes a new article's tags" | high |
-| Tags | GET /tags | **A112** A tag used by two articles is listed once | api | Gap | medium |
+| Tags | GET /tags | **A112** A tag used by two articles is listed once | api | Covered: `tests/api/tags.spec.ts` — "a tag used by two articles is listed once" | medium |
 | Tags | GET /tags | **A113** The order of the tag list, and the order of an article's own tags | api | Out of scope: the spec does not define either; the API does not keep entry order (K7) | low |
-| Cross-cutting | Unknown path | **A114** A path the API does not define returns 404 | api | Gap | low |
+| Cross-cutting | Unknown path | **A114** A path the API does not define returns 404 | api | Covered: `tests/api/unknown-path.spec.ts` — "a path the API does not define returns 404" | low |
 
 ## Summary
 
@@ -306,22 +306,22 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Login | 3 | 2 | 0 | 5 | 2 |
 | Current user | 15 | 0 | 1 | 16 | 0 |
 | Profiles | 2 | 8 | 1 | 11 | 8 |
-| Articles | 18 | 6 | 1 | 25 | 5 |
+| Articles | 24 | 0 | 1 | 25 | 0 |
 | Articles list | 11 | 0 | 2 | 13 | 0 |
 | Your Feed | 6 | 0 | 0 | 6 | 0 |
 | Favorites | 9 | 0 | 0 | 9 | 0 |
 | Comments | 15 | 0 | 0 | 15 | 0 |
-| Tags | 2 | 1 | 1 | 4 | 1 |
-| Cross-cutting | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **85** | **22** | **7** | **114** | **21** |
+| Tags | 3 | 0 | 1 | 4 | 0 |
+| Cross-cutting | 1 | 0 | 0 | 1 | 0 |
+| **Total** | **93** | **14** | **7** | **114** | **14** |
 
 ### New tests needed
 
-The estimate is one test per gap row, minus the 1 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
+The estimate is one test per gap row, minus the 0 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
 - **UI and hybrid:** none left: every UI row is covered or out of scope.
-- **API:** 21 new tests.
-- **Total:** 21 new tests, which would take the suite from 176 to 197 (plus the 3 smoke tests).
+- **API:** 14 new tests.
+- **Total:** 14 new tests, which would take the suite from 183 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 
