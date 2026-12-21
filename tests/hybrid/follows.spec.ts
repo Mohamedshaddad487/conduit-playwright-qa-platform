@@ -27,9 +27,10 @@ test('Your Feed shows only the articles of followed authors', async ({
   await homePage.yourFeedTab().click();
 
   await expect(authenticatedPage).toHaveURL('/?feed=following');
-  await expect(homePage.feedArticle(followed.title)).toBeVisible();
-  // The test user is new and follows one author, so this feed is the test's own.
+  // The test user is new and follows one author, so this feed is the test's own. The global feed
+  // holds at least the test's two articles, so a count of 1 also proves Your Feed has rendered.
   await expect(homePage.feedArticles()).toHaveCount(1);
+  await expect(homePage.feedArticle(followed.title)).toBeVisible();
   await expect(homePage.feedArticle(own.title)).toBeHidden();
 });
 
@@ -42,6 +43,7 @@ test('a user followed and then unfollowed in the UI is confirmed through the API
   await profilePage.goto(otherUser.username);
   await expect(profilePage.username).toHaveText(otherUser.username);
 
+  // The button flips only after the API has answered, so one API read per step is enough.
   await profilePage.followButton(otherUser.username).click();
   await expect(profilePage.unfollowButton(otherUser.username)).toBeVisible();
   expect((await getProfile(api, otherUser.username)).following).toBe(true);

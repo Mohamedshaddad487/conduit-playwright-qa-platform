@@ -11,10 +11,11 @@ test('an article favorited in the UI has its favorites count raised in the API',
   const { slug, title } = await seedArticle(otherApi.articles);
   await articlePage.goto(slug);
   await expect(articlePage.title).toHaveText(title);
-  await expect(articlePage.favoriteButton).toHaveText(/^\W*Favorite Article \(0\)$/);
+  await expect(articlePage.favoriteButton).toHaveText(/Favorite Article \(0\)$/);
 
   await articlePage.favoriteButton.click();
 
+  // The button flips only after the API has answered, so one API read is enough.
   await expect(articlePage.favoriteButton).toHaveText(/Unfavorite Article \(1\)$/);
   const response = await api.articles.get(slug);
   expect(response.status()).toBe(200);

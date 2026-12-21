@@ -24,6 +24,7 @@ test('the favorites count adds up across users and drops when one unfavorites', 
   expect((await api.articles.favorite(slug)).status()).toBe(200);
   expect((await otherApi.articles.favorite(slug)).status()).toBe(200);
   const both = await anonymousApi.articles.get(slug);
+  expect(both.status()).toBe(200);
   expect(((await both.json()) as ArticleEnvelope).article.favoritesCount).toBe(2);
 
   const response = await api.articles.unfavorite(slug);
