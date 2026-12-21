@@ -1,0 +1,90 @@
+# Weekly stress run: repeats the ui and hybrid tests with zero retries to find quarantine candidates.
+#
+# Scheduled workflows run only on the default branch, and this workflow has no pull_request trigger,
+# so it never runs on pull requests or forks. It must never become a required check.
+#
+# GitHub disables scheduled workflows in public repositories after 60 days without repository
+# activity. The fix: push any commit, or re-enable the workflow in the Actions tab.
+#
+# Manual dispatch: Actions > Stress > Run workflow, with repeat_each (default 5) and workers (default 2).
+# Inputs reach the shell only as environment variables and are validated as positive integers.
+name: Stress
+
+on:
+  schedule:
+    # Monday 03:17 UTC: off-peak, and an odd minute away from the busy top of the hour.
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      repeat_each:
+        description: Repeat each test this many times (positive integer)
+        type: string
+        default: '5'
+      workers:
+        description: Parallel workers (positive integer)
+        type: string
+        default: '2'
+
+permissions:
+  contents: read
+
+# Never cancel an in-flight stress run.
+concurrency:
+  group: stress-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  stress:
+    name: stress
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      BASE_URL: http://localhost:4200
+      API_URL: http://localhost:8080
+      # Inputs are empty on a scheduled run, so the defaults are repeated here.
+      REPEAT_EACH: ${{ inputs.repeat_each || '5' }}
+      WORKERS: ${{ inputs.workers || '2' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Runs before anything expensive. Reads REPEAT_EACH and WORKERS from the environment only.
+      - name: Validate inputs
+        run: node scripts/stress-inputs.ts
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # A stack that fails to start fails this step and turns the job red.
+      - uses: ./.github/actions/stack
+      # continue-on-error: failing tests are the point. The post-step decides the job outcome from the
+      # report, so an empty filter or a missing report still turns the job red.
+      # Trace policy exception (ADR 0002): with retries 0, on-first-retry never records, so the
+      # test:stress script passes --trace=retain-on-failure.
+      - name: Run stress tests
+        continue-on-error: true
+        run: npm run test:stress -- --repeat-each "$REPEAT_EACH" --workers "$WORKERS"
+      # Exits 1 on a missing report, global errors or zero tests; candidates alone leave it green.
+      - name: Stress post-step
+        if: ${{ !cancelled() }}
+        run: node scripts/run-report.ts stress test-results/results.json
+      - name: Upload Playwright HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stress-playwright-report
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Upload raw results and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stress-raw-results
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: warn

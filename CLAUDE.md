@@ -29,6 +29,8 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - `npm test`: default run of the `ui`, `api` and `hybrid` projects, excluding `@quarantine`. The `smoke` project is opt-in (see `npm run test:smoke`).
 - `npm run test:smoke`: the `smoke` project against the public demo, read-only, with only the `list` and `github` reporters. The login test skips unless `SMOKE_USER_EMAIL` and `SMOKE_USER_PASSWORD` are both set and non-empty.
 - `npm run test:gate`: the gate selection over `ui`, `api` and `hybrid`: `@critical`, excluding `@quarantine`.
+- `npm run test:quarantine`: only `@quarantine` tests over `ui`, `api` and `hybrid`; passes when none exist. A quarantined test is never `@critical` and is never skipped or `fixme`d.
+- `npm run test:stress -- --repeat-each 5 --workers 2`: `ui` and `hybrid` without `@quarantine`, zero retries, `--trace=retain-on-failure`. The weekly `stress.yml` workflow runs it.
 - `npm run test:scripts`: Node built-in tests (`node --test`, no extra dependency) for the scripts in `scripts/`.
 - `npm run stack:up`: ensure `Jwt__SigningKey` in the git-ignored `.env`, then `docker compose up -d --build --wait` (API on port 8080; the first build takes minutes).
 - `npm run stack:down`: ensure the key, then `docker compose down -v`; the next `stack:up` starts with an empty database.
