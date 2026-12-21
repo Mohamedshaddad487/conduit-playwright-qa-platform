@@ -14,6 +14,7 @@
     "format:check": "prettier --check .",
     "format": "prettier --write .",
     "test": "playwright test --project=ui --project=api --project=hybrid --grep-invert @quarantine",
+    "test:smoke": "playwright test --project=smoke --reporter=list,github",
     "test:gate": "playwright test --project=ui --project=api --project=hybrid --grep @critical --grep-invert @quarantine",
     "stack:up": "node scripts/ensure-signing-key.ts && docker compose --env-file .env up -d --build --wait",
     "stack:down": "node scripts/ensure-signing-key.ts && docker compose --env-file .env down -v",

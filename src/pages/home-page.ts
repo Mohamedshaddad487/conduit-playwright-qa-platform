@@ -12,4 +12,14 @@ export class HomePage {
   feedArticle(title: string): Locator {
     return this.page.getByRole('heading', { level: 1, name: title, exact: true });
   }
+
+  /** The "Global Feed" tab. */
+  globalFeedTab(): Locator {
+    return this.page.getByRole('link', { name: 'Global Feed' });
+  }
+
+  /** Every article preview in the feed, whatever its title. */
+  feedArticles(): Locator {
+    return this.page.getByRole('link', { name: /Read more/ });
+  }
 }
