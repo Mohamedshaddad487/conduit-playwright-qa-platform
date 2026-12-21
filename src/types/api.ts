@@ -69,6 +69,23 @@ export interface ArticleEnvelope {
   article: Article;
 }
 
+/** An article as article lists return it: everything but the body. */
+export type ArticlePreview = Omit<Article, 'body'>;
+
+export interface ArticlesEnvelope {
+  articles: ArticlePreview[];
+  articlesCount: number;
+}
+
+/** Filters and paging for `GET /api/articles`; the API lists newest first. */
+export interface ArticleListQuery {
+  tag?: string;
+  author?: string;
+  favorited?: string;
+  limit?: number;
+  offset?: number;
+}
+
 /** The fields `PUT /api/user` accepts; send only those being changed. */
 export interface UserUpdate {
   username?: string;
