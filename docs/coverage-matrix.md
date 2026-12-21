@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 156 tests in the `ui`, `api` and `hybrid` projects (54 ui, 60 api, 42 hybrid), 5 of them `@critical`.
+- **Baseline today:** 166 tests in the `ui`, `api` and `hybrid` projects (54 ui, 70 api, 42 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -246,19 +246,19 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Articles list | GET /articles | **A079** An invalid token on this public endpoint | api | Out of scope: the spec text lists 401 but the backend ignores the token (K8); the pinned spec suite does not assert it | low |
 | Your Feed | GET /articles/feed | **A080** Only the articles of followed authors | api | Covered: `tests/api/feed.spec.ts` — "Your Feed lists only the articles of followed authors" | high |
 | Your Feed | GET /articles/feed | **A081** 401 without a token | api | Covered: `tests/api/feed.spec.ts` — "Your Feed without a token returns 401" | high |
-| Your Feed | GET /articles/feed | **A082** A new user who follows nobody gets an empty list and count 0 | api | Gap | medium |
-| Your Feed | GET /articles/feed | **A083** Newest first, with `limit` and `offset` paging | api | Gap | medium |
-| Your Feed | GET /articles/feed | **A084** After unfollowing, the author's articles leave the feed | api | Gap | medium |
-| Your Feed | GET /articles/feed | **A085** 401 with an invalid token | api | Gap | low |
+| Your Feed | GET /articles/feed | **A082** A new user who follows nobody gets an empty list and count 0 | api | Covered: `tests/api/feed.spec.ts` — "Your Feed of a user who follows nobody is empty with a count of 0" | medium |
+| Your Feed | GET /articles/feed | **A083** Newest first, with `limit` and `offset` paging | api | Covered: `tests/api/feed.spec.ts` — "Your Feed lists newest first and pages with limit and offset" | medium |
+| Your Feed | GET /articles/feed | **A084** After unfollowing, the author's articles leave the feed | api | Covered: `tests/api/feed.spec.ts` — "after unfollowing an author, the author's articles leave Your Feed" | medium |
+| Your Feed | GET /articles/feed | **A085** 401 with an invalid token | api | Covered: `tests/api/feed.spec.ts` — "Your Feed with an invalid token returns 401" | low |
 | Favorites | POST /articles/:slug/favorite | **A086** 200, article favorited, count 1 | api | Covered: `tests/api/favorites.spec.ts` — "favoriting an article marks it favorited and counts the favorite" | high |
 | Favorites | POST /articles/:slug/favorite | **A087** The count adds up across users | api | Covered: `tests/api/favorites.spec.ts` — "the favorites count adds up across users and drops when one unfavorites" | high |
-| Favorites | POST /articles/:slug/favorite | **A088** 401 without a token | api | Gap | medium |
-| Favorites | POST /articles/:slug/favorite | **A089** 404 for an unknown slug | api | Gap | medium |
-| Favorites | POST /articles/:slug/favorite | **A090** Favoriting twice leaves the count at 1 (boundary) | api | Gap | medium |
+| Favorites | POST /articles/:slug/favorite | **A088** 401 without a token | api | Covered: `tests/api/favorites.spec.ts` — "favoriting without a token returns 401 and counts nothing" | medium |
+| Favorites | POST /articles/:slug/favorite | **A089** 404 for an unknown slug | api | Covered: `tests/api/favorites.spec.ts` — "favoriting an unknown slug returns 404" | medium |
+| Favorites | POST /articles/:slug/favorite | **A090** Favoriting twice leaves the count at 1 (boundary) | api | Covered: `tests/api/favorites.spec.ts` — "favoriting the same article twice leaves the count at 1" | medium |
 | Favorites | DELETE /articles/:slug/favorite | **A091** 200, article not favorited, count lower | api | Covered: `tests/api/favorites.spec.ts` — "unfavoriting an article is reflected when the user reads it again" | high |
-| Favorites | DELETE /articles/:slug/favorite | **A092** 401 without a token | api | Gap | medium |
-| Favorites | DELETE /articles/:slug/favorite | **A093** 404 for an unknown slug | api | Gap | low |
-| Favorites | DELETE /articles/:slug/favorite | **A094** Unfavoriting an article not favorited keeps the count at 0 (boundary) | api | Gap | low |
+| Favorites | DELETE /articles/:slug/favorite | **A092** 401 without a token | api | Covered: `tests/api/favorites.spec.ts` — "unfavoriting without a token returns 401 and keeps the favorite" | medium |
+| Favorites | DELETE /articles/:slug/favorite | **A093** 404 for an unknown slug | api | Covered: `tests/api/favorites.spec.ts` — "unfavoriting an unknown slug returns 404" | low |
+| Favorites | DELETE /articles/:slug/favorite | **A094** Unfavoriting an article not favorited keeps the count at 0 (boundary) | api | Covered: `tests/api/favorites.spec.ts` — "unfavoriting an article never favorited returns 200 and keeps the count at 0" | low |
 | Comments | POST /articles/:slug/comments | **A095** 201 with the comment and its author | api | Covered: `tests/api/comments.spec.ts` — "adding a comment returns 201 with the comment and its author" | high |
 | Comments | POST /articles/:slug/comments | **A096** 401 without a token | api | Gap | medium |
 | Comments | POST /articles/:slug/comments | **A097** 422 for a blank or whitespace-only body | api | Gap | medium |
@@ -308,20 +308,20 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Profiles | 2 | 8 | 1 | 11 | 8 |
 | Articles | 18 | 6 | 1 | 25 | 5 |
 | Articles list | 11 | 0 | 2 | 13 | 0 |
-| Your Feed | 2 | 4 | 0 | 6 | 4 |
-| Favorites | 3 | 6 | 0 | 9 | 6 |
+| Your Feed | 6 | 0 | 0 | 6 | 0 |
+| Favorites | 9 | 0 | 0 | 9 | 0 |
 | Comments | 4 | 11 | 0 | 15 | 10 |
 | Tags | 2 | 1 | 1 | 4 | 1 |
 | Cross-cutting | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **64** | **43** | **7** | **114** | **41** |
+| **Total** | **74** | **33** | **7** | **114** | **31** |
 
 ### New tests needed
 
 The estimate is one test per gap row, minus the 2 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
 - **UI and hybrid:** none left: every UI row is covered or out of scope.
-- **API:** 41 new tests.
-- **Total:** 41 new tests, which would take the suite from 156 to 197 (plus the 3 smoke tests).
+- **API:** 31 new tests.
+- **Total:** 31 new tests, which would take the suite from 166 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 
