@@ -59,7 +59,7 @@ RUN set -eu; \
     if grep -rF "api.realworld.show" "$out"; then echo "Old public API host is still in the bundle" >&2; exit 1; fi; \
     grep -rlF "${API_URL}/api" "$out" >/dev/null || { echo "API_URL was not found in the bundle" >&2; exit 1; }
 
-FROM nginx:1.30.9-alpine
+FROM nginx:1.31.0-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/dist/angular-conduit/browser /usr/share/nginx/html
 EXPOSE 80
