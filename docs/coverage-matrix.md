@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 64 tests in the `ui`, `api` and `hybrid` projects (17 ui, 37 api, 10 hybrid), 5 of them `@critical`.
+- **Baseline today:** 74 tests in the `ui`, `api` and `hybrid` projects (23 ui, 37 api, 14 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -105,18 +105,18 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Editor, new article | Publish | **U057** Tags entered in the editor are shown on the published article | ui | Covered: `tests/ui/articles.spec.ts` — "an article published with tags shows them on the article page" | high |
 | Editor, new article | Publish | **U058** An empty form is not published and shows the three missing fields | ui | Covered: `tests/ui/articles.spec.ts` — "an empty article form is not published and shows the missing fields" | high |
 | Editor, new article | Publish | **U059** A single missing field shows only its own error | ui | Out of scope: same error-list path as the empty-form row; each field's rule is a gap at api level | low |
-| Editor, new article | Tags | **U060** An empty or whitespace-only tag is not added | ui | Gap | high |
-| Editor, new article | Tags | **U061** A tag cannot be added twice (exact duplicate ignored; case differences are separate tags, see K6) | ui | Gap | high |
-| Editor, new article | Tags | **U062** Enter adds the tag as a pill, clears the field and does not submit the form | ui | Gap | medium |
-| Editor, new article | Tags | **U063** The remove icon on a tag pill removes it and the article is published without it | ui | Gap | medium |
-| Editor, new article | Tags | **U064** A tag typed but not confirmed with Enter is still published with the article | ui | Gap | low |
+| Editor, new article | Tags | **U060** An empty or whitespace-only tag is not added | ui | Covered: `tests/ui/editor.spec.ts` — "an empty or whitespace-only tag is not added" | high |
+| Editor, new article | Tags | **U061** A tag cannot be added twice (exact duplicate ignored; case differences are separate tags, see K6) | ui | Covered: `tests/ui/editor.spec.ts` — "a tag cannot be added twice" | high |
+| Editor, new article | Tags | **U062** Enter adds the tag as a pill, clears the field and does not submit the form | ui | Covered: `tests/ui/editor.spec.ts` — "Enter in the tag field adds a pill, clears the field and does not submit the form" | medium |
+| Editor, new article | Tags | **U063** The remove icon on a tag pill removes it and the article is published without it | ui | Covered: `tests/ui/editor.spec.ts` — "a tag removed with its remove icon is not published with the article" | medium |
+| Editor, new article | Tags | **U064** A tag typed but not confirmed with Enter is still published with the article | ui | Covered: `tests/ui/editor.spec.ts` — "a tag typed but not confirmed with Enter is still published with the article" | low |
 | Editor, new article | Access | **U065** A visitor who opens `/editor` is sent to `/login` | ui | Covered: `tests/ui/protected-routes.spec.ts` — "a visitor who opens the new-article editor is sent to the login page" | high |
-| Editor, edit article | Load | **U066** `/editor/:slug` loads the existing title, description, body and tags | hybrid | Gap | high |
+| Editor, edit article | Load | **U066** `/editor/:slug` loads the existing title, description, body and tags | hybrid | Covered: `tests/hybrid/editor.spec.ts` — "the editor of an existing article loads its title, description, body and tags" | high |
 | Editor, edit article | Save | **U067** The author edits the body and sees the change on the article page | ui | Covered: `tests/ui/articles.spec.ts` — "the author edits a published article and sees the change" | high |
-| Editor, edit article | Save | **U068** Changing the title opens the article under its new slug | hybrid | Gap | medium |
-| Editor, edit article | Save | **U069** Adding one tag and removing another is saved | hybrid | Gap | medium |
-| Editor, edit article | Access | **U070** Another user who opens `/editor/:slug` of someone else's article is sent to `/` | hybrid | Gap | high |
-| Editor, edit article | Access | **U071** A visitor who opens `/editor/:slug` is sent to `/login` | ui | Gap | medium |
+| Editor, edit article | Save | **U068** Changing the title opens the article under its new slug | hybrid | Covered: `tests/hybrid/editor.spec.ts` — "changing the title in the editor opens the article under its new slug" | medium |
+| Editor, edit article | Save | **U069** Adding one tag and removing another is saved | hybrid | Covered: `tests/hybrid/editor.spec.ts` — "a tag added and another removed in the editor are saved" | medium |
+| Editor, edit article | Access | **U070** Another user who opens `/editor/:slug` of someone else's article is sent to `/` | hybrid | Covered: `tests/hybrid/editor.spec.ts` — "another user who opens the editor of someone else's article is sent to the home page" | high |
+| Editor, edit article | Access | **U071** A visitor who opens `/editor/:slug` is sent to `/login` | ui | Covered: `tests/ui/protected-routes.spec.ts` — "a visitor who opens an article's editor is sent to the login page" | medium |
 | Editor, edit article | Not found | **U072** An unknown slug shows an empty form and no error (known bug K4); the test states what is shown today | ui | Gap | low |
 | Editor, edit article | Save | **U073** Blank values on an existing article | ui | Out of scope: the API ignores blank values on update, so the UI shows no error; unspecified behaviour (K8), not asserted | low |
 | Article page | Content | **U074** Title, body and tags of a published article | ui | Covered: `tests/ui/articles.spec.ts` — "an article published with tags shows them on the article page" | high |
@@ -289,13 +289,13 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Register | 3 | 4 | 2 | 9 | 4 |
 | Login | 2 | 5 | 2 | 9 | 5 |
 | Settings | 6 | 8 | 0 | 14 | 6 |
-| Editor, new article | 4 | 5 | 1 | 10 | 5 |
-| Editor, edit article | 1 | 6 | 1 | 8 | 6 |
+| Editor, new article | 9 | 0 | 1 | 10 | 0 |
+| Editor, edit article | 6 | 1 | 1 | 8 | 1 |
 | Article page | 7 | 13 | 0 | 20 | 13 |
 | Profile | 2 | 9 | 0 | 11 | 9 |
 | Header and navigation | 0 | 6 | 2 | 8 | 6 |
 | Unknown routes | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **31** | **72** | **10** | **113** | **69** |
+| **Total** | **41** | **62** | **10** | **113** | **59** |
 
 ### API rows by area
 
@@ -318,9 +318,9 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 
 The estimate is one test per gap row, minus the 9 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
-- **UI and hybrid:** 69 new tests (32 of them hybrid).
+- **UI and hybrid:** 59 new tests (28 of them hybrid).
 - **API:** 64 new tests.
-- **Total:** 133 new tests, which would take the suite from 64 to 197 (plus the 3 smoke tests).
+- **Total:** 123 new tests, which would take the suite from 74 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 
