@@ -14,3 +14,70 @@ test('a user opens their settings from their own profile', async ({
   await expect(authenticatedPage).toHaveURL('/settings');
   await expect(settingsPage.username).toHaveValue(testUser.username);
 });
+
+test('a visitor sees the username, bio and default avatar of a user without an image', async ({
+  unauthenticatedPage,
+  api,
+  profilePage,
+  testUser,
+}) => {
+  const bio = `Bio of ${testUser.username}`;
+  expect((await api.users.update({ bio })).status()).toBe(200);
+
+  await profilePage.goto(testUser.username);
+
+  await expect(unauthenticatedPage).toHaveURL(`/profile/${testUser.username}`);
+  await expect(profilePage.username).toHaveText(testUser.username);
+  await expect(profilePage.bio).toHaveText(bio);
+  await expect(profilePage.avatar).toHaveAttribute('src', '/assets/default-avatar.svg');
+});
+
+test('a user with no articles and no favorites sees the empty message on both tabs', async ({
+  page,
+  profilePage,
+  testUser,
+}) => {
+  await profilePage.goto(testUser.username);
+  await expect(profilePage.username).toHaveText(testUser.username);
+  await expect(profilePage.emptyList).toBeVisible();
+  await expect(profilePage.articles()).toHaveCount(0);
+
+  await profilePage.favoritedPostsTab.click();
+
+  await expect(page).toHaveURL(`/profile/${testUser.username}/favorites`);
+  await expect(profilePage.emptyList).toBeVisible();
+  await expect(profilePage.articles()).toHaveCount(0);
+});
+
+test('a visitor who clicks Follow on a profile is sent to the login page', async ({
+  unauthenticatedPage,
+  profilePage,
+  testUser,
+}) => {
+  await profilePage.goto(testUser.username);
+  await expect(profilePage.username).toHaveText(testUser.username);
+
+  await profilePage.followButton(testUser.username).click();
+
+  await expect(unauthenticatedPage).toHaveURL('/login');
+});
+
+test("the user's own profile has no Follow button and another user's has Follow and no settings link", async ({
+  authenticatedPage,
+  profilePage,
+  testUser,
+  otherUser,
+}) => {
+  await profilePage.goto(testUser.username);
+  await expect(profilePage.username).toHaveText(testUser.username);
+  // The settings link shows once the page knows the profile is the user's own.
+  await expect(profilePage.editSettingsLink).toBeVisible();
+  await expect(profilePage.followButton(testUser.username)).toBeHidden();
+
+  await profilePage.goto(otherUser.username);
+
+  await expect(authenticatedPage).toHaveURL(`/profile/${otherUser.username}`);
+  await expect(profilePage.username).toHaveText(otherUser.username);
+  await expect(profilePage.followButton(otherUser.username)).toBeVisible();
+  await expect(profilePage.editSettingsLink).toBeHidden();
+});

@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 82 tests in the `ui`, `api` and `hybrid` projects (23 ui, 37 api, 22 hybrid), 5 of them `@critical`.
+- **Baseline today:** 90 tests in the `ui`, `api` and `hybrid` projects (27 ui, 37 api, 26 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -139,16 +139,16 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Article page | Comments | **U091** Only the comment's author sees the delete icon: the user's own comment has it, another user's comment does not | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "only the comment's author sees its delete icon" | high |
 | Article page | Comments | **U092** A comment containing HTML is shown as plain text | hybrid | Covered: `tests/hybrid/comments.spec.ts` — "a comment containing HTML is shown as plain text" | medium |
 | Article page | Not found | **U093** An unknown slug shows no article and no error (known bug K3); the test states what is shown today | ui | Gap | low |
-| Profile | Header | **U094** A visitor sees the username, bio and the default avatar of a user without an image | ui | Gap | medium |
-| Profile | My Posts tab | **U095** The default tab lists the user's own articles and not other users' | hybrid | Gap | high |
-| Profile | Favorited tab | **U096** The Favorited Posts tab opens `/profile/:username/favorites` and lists the favorited articles | hybrid | Gap | high |
-| Profile | Empty states | **U097** A user with no articles and no favorites sees "No articles are here... yet." on both tabs | ui | Gap | medium |
-| Profile | Pagination | **U098** Eleven articles by one author give two pages on My Posts | hybrid | Gap | low |
+| Profile | Header | **U094** A visitor sees the username, bio and the default avatar of a user without an image | ui | Covered: `tests/ui/profile.spec.ts` — "a visitor sees the username, bio and default avatar of a user without an image" | medium |
+| Profile | My Posts tab | **U095** The default tab lists the user's own articles and not other users' | hybrid | Covered: `tests/hybrid/profile.spec.ts` — "a profile's My Posts tab lists the user's own articles and not other users'" | high |
+| Profile | Favorited tab | **U096** The Favorited Posts tab opens `/profile/:username/favorites` and lists the favorited articles | hybrid | Covered: `tests/hybrid/profile.spec.ts` — "a profile's Favorited Posts tab lists the articles the user favorited" | high |
+| Profile | Empty states | **U097** A user with no articles and no favorites sees "No articles are here... yet." on both tabs | ui | Covered: `tests/ui/profile.spec.ts` — "a user with no articles and no favorites sees the empty message on both tabs" | medium |
+| Profile | Pagination | **U098** Eleven articles by one author give two pages on My Posts | hybrid | Covered: `tests/hybrid/profile.spec.ts` — "eleven articles by one author spread over two pages of the profile's My Posts" | low |
 | Profile | Follow | **U099** Follow then Unfollow another user, confirmed through the API | hybrid | Covered: `tests/hybrid/follows.spec.ts` — "a user followed and then unfollowed in the UI is confirmed through the API each time" | high |
-| Profile | Follow | **U100** A profile already followed loads with the Unfollow button | hybrid | Gap | low |
-| Profile | Follow | **U101** A visitor clicks Follow and is sent to `/login` | ui | Gap | medium |
+| Profile | Follow | **U100** A profile already followed loads with the Unfollow button | hybrid | Covered: `tests/hybrid/profile.spec.ts` — "a profile the user already follows loads with the Unfollow button" | low |
+| Profile | Follow | **U101** A visitor clicks Follow and is sent to `/login` | ui | Covered: `tests/ui/profile.spec.ts` — "a visitor who clicks Follow on a profile is sent to the login page" | medium |
 | Profile | Own vs other | **U102** Own profile shows Edit Profile Settings (opens `/settings`) | ui | Covered: `tests/ui/profile.spec.ts` — "a user opens their settings from their own profile" | medium |
-| Profile | Own vs other | **U103** Own profile has no Follow button; another user's profile has Follow and no Edit Profile Settings | ui | Gap | low |
+| Profile | Own vs other | **U103** Own profile has no Follow button; another user's profile has Follow and no Edit Profile Settings | ui | Covered: `tests/ui/profile.spec.ts` — "the user's own profile has no Follow button and another user's has Follow and no settings link" | low |
 | Profile | Not found | **U104** An unknown username shows no profile and no error (known bug K3); the test states what is shown today | ui | Gap | low |
 | Header and navigation | Visitor header | **U105** Shows Home, Sign in and Sign up, and no New Article, Settings or username | ui | Gap | medium |
 | Header and navigation | Signed-in header | **U106** Shows Home, New Article, Settings and the username, and no Sign in or Sign up | ui | Gap | medium |
@@ -292,10 +292,10 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Editor, new article | 9 | 0 | 1 | 10 | 0 |
 | Editor, edit article | 6 | 1 | 1 | 8 | 1 |
 | Article page | 15 | 5 | 0 | 20 | 5 |
-| Profile | 2 | 9 | 0 | 11 | 9 |
+| Profile | 10 | 1 | 0 | 11 | 1 |
 | Header and navigation | 0 | 6 | 2 | 8 | 6 |
 | Unknown routes | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **49** | **54** | **10** | **113** | **51** |
+| **Total** | **57** | **46** | **10** | **113** | **43** |
 
 ### API rows by area
 
@@ -318,9 +318,9 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 
 The estimate is one test per gap row, minus the 9 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
-- **UI and hybrid:** 51 new tests (20 of them hybrid).
+- **UI and hybrid:** 43 new tests (16 of them hybrid).
 - **API:** 64 new tests.
-- **Total:** 115 new tests, which would take the suite from 82 to 197 (plus the 3 smoke tests).
+- **Total:** 107 new tests, which would take the suite from 90 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 
