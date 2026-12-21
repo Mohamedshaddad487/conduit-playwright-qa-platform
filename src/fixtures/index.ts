@@ -1,7 +1,7 @@
 import { test as base, expect } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
-import { TagsClient } from '../api/tags-client';
-import { UsersClient } from '../api/users-client';
+import { TagsClient } from '../clients/tags-client';
+import { UsersClient } from '../clients/users-client';
 import { uniqueNewUser } from '../data/users';
 import type { NewUser, UserEnvelope } from '../types/api';
 

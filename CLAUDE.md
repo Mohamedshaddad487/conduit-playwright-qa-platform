@@ -31,3 +31,12 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - `npm run test:scripts`: Node built-in tests (`node --test`, no extra dependency) for the scripts in `scripts/`.
 - `npm run stack:up`: ensure `Jwt__SigningKey` in the git-ignored `.env`, then `docker compose up -d --build --wait` (API on port 8080; the first build takes minutes).
 - `npm run stack:down`: ensure the key, then `docker compose down -v`; the next `stack:up` starts with an empty database.
+
+## Layout
+
+Tests live in `tests/{ui,api,hybrid,smoke}`; support code lives in `src/{pages,clients,fixtures,data,types}`.
+
+- `scripts/` holds helper scripts only, never tests.
+- Spec files are named by feature (for example `articles.spec.ts`) inside the layer folder.
+- Page objects go in `src/pages`, one class per page or component.
+- Every spec imports `test` and `expect` from the fixtures module.
