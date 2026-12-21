@@ -16,6 +16,8 @@
     "test": "playwright test --project=ui --project=api --project=hybrid --grep-invert @quarantine",
     "test:smoke": "playwright test --project=smoke --reporter=list,github",
     "test:gate": "playwright test --project=ui --project=api --project=hybrid --grep @critical --grep-invert @quarantine",
+    "test:quarantine": "playwright test --project=ui --project=api --project=hybrid --grep @quarantine --pass-with-no-tests",
+    "test:stress": "playwright test --project=ui --project=hybrid --grep-invert @quarantine --retries=0 --trace=retain-on-failure",
     "stack:up": "node scripts/ensure-signing-key.ts && docker compose --env-file .env up -d --build --wait",
     "stack:down": "node scripts/ensure-signing-key.ts && docker compose --env-file .env down -v",
     "test:scripts": "node --test \"scripts/*.test.ts\""

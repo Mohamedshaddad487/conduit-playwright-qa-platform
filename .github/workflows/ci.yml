@@ -135,6 +135,48 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  # Not a required check, never on pull requests: job-level continue-on-error keeps the workflow green
+  # whatever happens here, and the report step always warns and writes a summary. Own stack, own
+  # artifact, never published (the pages job only downloads regression artifacts). Zero quarantined
+  # tests is the normal state: the run passes with a "no quarantined tests" notice.
+  quarantine:
+    name: quarantine
+    needs: static
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      BASE_URL: http://localhost:4200
+      API_URL: http://localhost:8080
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/stack
+      - name: Run quarantined tests
+        run: npm run test:quarantine
+      # Always exits 0: it warns and summarises whatever the run did.
+      - name: Quarantine post-step
+        if: ${{ !cancelled() }}
+        run: node scripts/run-report.ts quarantine test-results/results.json
+      - name: Upload Playwright HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quarantine-playwright-report
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: warn
+
   # Not a required check, and never on pull requests. Needs no Docker: it targets the public demo.
   # Uploads no artifacts and uses only the list and github reporters (ADR 0002): a failing test's
   # call log could expose the smoke password, and workflow artifacts are public.
