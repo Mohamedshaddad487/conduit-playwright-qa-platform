@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 166 tests in the `ui`, `api` and `hybrid` projects (54 ui, 70 api, 42 hybrid), 5 of them `@critical`.
+- **Baseline today:** 176 tests in the `ui`, `api` and `hybrid` projects (54 ui, 80 api, 42 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -260,20 +260,20 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Favorites | DELETE /articles/:slug/favorite | **A093** 404 for an unknown slug | api | Covered: `tests/api/favorites.spec.ts` — "unfavoriting an unknown slug returns 404" | low |
 | Favorites | DELETE /articles/:slug/favorite | **A094** Unfavoriting an article not favorited keeps the count at 0 (boundary) | api | Covered: `tests/api/favorites.spec.ts` — "unfavoriting an article never favorited returns 200 and keeps the count at 0" | low |
 | Comments | POST /articles/:slug/comments | **A095** 201 with the comment and its author | api | Covered: `tests/api/comments.spec.ts` — "adding a comment returns 201 with the comment and its author" | high |
-| Comments | POST /articles/:slug/comments | **A096** 401 without a token | api | Gap | medium |
-| Comments | POST /articles/:slug/comments | **A097** 422 for a blank or whitespace-only body | api | Gap | medium |
-| Comments | POST /articles/:slug/comments | **A098** 404 for an unknown article | api | Gap | medium |
+| Comments | POST /articles/:slug/comments | **A096** 401 without a token | api | Covered: `tests/api/comments.spec.ts` — "adding a comment without a token returns 401 and adds nothing" | medium |
+| Comments | POST /articles/:slug/comments | **A097** 422 for a blank or whitespace-only body | api | Covered: `tests/api/comments.spec.ts` — "a blank or whitespace-only comment body returns 422 and adds nothing" | medium |
+| Comments | POST /articles/:slug/comments | **A098** 404 for an unknown article | api | Covered: `tests/api/comments.spec.ts` — "adding a comment to an unknown article returns 404" | medium |
 | Comments | GET /articles/:slug/comments | **A099** The comments added to an article are listed | api | Covered: `tests/api/comments.spec.ts` — "an article's comments list the comments added to it" | high |
-| Comments | GET /articles/:slug/comments | **A100** An article without comments returns an empty list; the list is oldest first (K5) | api | Gap | low |
-| Comments | GET /articles/:slug/comments | **A101** 404 for an unknown article | api | Gap | low |
+| Comments | GET /articles/:slug/comments | **A100** An article without comments returns an empty list; the list is oldest first (K5) | api | Covered: `tests/api/comments.spec.ts` — "an article without comments lists none, and comments are listed oldest first" | low |
+| Comments | GET /articles/:slug/comments | **A101** 404 for an unknown article | api | Covered: `tests/api/comments.spec.ts` — "listing the comments of an unknown article returns 404" | low |
 | Comments | DELETE /articles/:slug/comments/:id | **A102** 204, the comment is no longer listed | api | Covered: `tests/api/comments.spec.ts` — "the author deletes a comment and it is no longer listed" | high |
 | Comments | DELETE /articles/:slug/comments/:id | **A103** 403 for another user, comment stays | api | Covered: `tests/api/comments.spec.ts` — "deleting another user's comment returns 403 and leaves it listed" | high |
-| Comments | DELETE /articles/:slug/comments/:id | **A104** 403 for the article's author on someone else's comment (only the comment's author may delete) | api | Gap | medium |
-| Comments | DELETE /articles/:slug/comments/:id | **A105** 401 without a token | api | Gap | medium |
-| Comments | DELETE /articles/:slug/comments/:id | **A106** 404 for an unknown comment id on an existing article | api | Gap | medium |
-| Comments | DELETE /articles/:slug/comments/:id | **A107** 404 for an unknown article | api | Gap | low |
-| Comments | DELETE /articles/:slug/comments/:id | **A108** 404 for a comment id that belongs to another article | api | Gap (same test as A106) | low |
-| Comments | DELETE /articles/:slug/comments/:id | **A109** 422 for a non-numeric id | api | Gap | low |
+| Comments | DELETE /articles/:slug/comments/:id | **A104** 403 for the article's author on someone else's comment (only the comment's author may delete) | api | Covered: `tests/api/comments.spec.ts` — "only a comment's author may delete it, not the article's author" | medium |
+| Comments | DELETE /articles/:slug/comments/:id | **A105** 401 without a token | api | Covered: `tests/api/comments.spec.ts` — "deleting a comment without a token returns 401 and leaves it listed" | medium |
+| Comments | DELETE /articles/:slug/comments/:id | **A106** 404 for an unknown comment id on an existing article | api | Covered: `tests/api/comments.spec.ts` — "deleting an unknown comment id, or one from another article, returns 404" | medium |
+| Comments | DELETE /articles/:slug/comments/:id | **A107** 404 for an unknown article | api | Covered: `tests/api/comments.spec.ts` — "deleting a comment of an unknown article returns 404" | low |
+| Comments | DELETE /articles/:slug/comments/:id | **A108** 404 for a comment id that belongs to another article | api | Covered: `tests/api/comments.spec.ts` — "deleting an unknown comment id, or one from another article, returns 404" | low |
+| Comments | DELETE /articles/:slug/comments/:id | **A109** 422 for a non-numeric id | api | Covered: `tests/api/comments.spec.ts` — "deleting a comment with a non-numeric id returns 422" | low |
 | Tags | GET /tags | **A110** 200 with a list of tags, no token needed | api | Covered: `tests/api/tags.spec.ts` — "tags endpoint returns 200 with a list of tags" | high |
 | Tags | GET /tags | **A111** A new article's tags are listed | api | Covered: `tests/api/tags.spec.ts` — "the tag list includes a new article's tags" | high |
 | Tags | GET /tags | **A112** A tag used by two articles is listed once | api | Gap | medium |
@@ -310,18 +310,18 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Articles list | 11 | 0 | 2 | 13 | 0 |
 | Your Feed | 6 | 0 | 0 | 6 | 0 |
 | Favorites | 9 | 0 | 0 | 9 | 0 |
-| Comments | 4 | 11 | 0 | 15 | 10 |
+| Comments | 15 | 0 | 0 | 15 | 0 |
 | Tags | 2 | 1 | 1 | 4 | 1 |
 | Cross-cutting | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **74** | **33** | **7** | **114** | **31** |
+| **Total** | **85** | **22** | **7** | **114** | **21** |
 
 ### New tests needed
 
-The estimate is one test per gap row, minus the 2 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
+The estimate is one test per gap row, minus the 1 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
 - **UI and hybrid:** none left: every UI row is covered or out of scope.
-- **API:** 31 new tests.
-- **Total:** 31 new tests, which would take the suite from 166 to 197 (plus the 3 smoke tests).
+- **API:** 21 new tests.
+- **Total:** 21 new tests, which would take the suite from 176 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 
