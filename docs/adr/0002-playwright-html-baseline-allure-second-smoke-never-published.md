@@ -17,3 +17,6 @@
 **Amended 2026-12-20 (CI/CD).**
 - `smoke` artifacts do not exist: the smoke job uploads nothing and uses only the `list` and `github` reporters, not just "never published". Secret masking covers only job logs, and in a public repo workflow artifacts are downloadable, so a failing test's call log could expose the smoke password.
 - The stress run is the one explicit exception to the CI trace policy: with `--retries=0` `on-first-retry` never records, so it passes `--trace retain-on-failure`.
+
+**Amended 2026-12-21 (Allure spike).**
+- The spike verified Allure 3 (`allure` 3.34.1 with `allure-playwright` 3.16.0, Node >=22.18, no Java): a real Playwright run produced a full report. Allure 3 stays; the Allure 2 fallback is not needed.

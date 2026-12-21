@@ -21,8 +21,10 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.66.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "^24.19.5",
+    "allure": "3.34.1",
+    "allure-playwright": "3.16.0",
     "eslint": "^10.17.0",
     "eslint-plugin-playwright": "^2.12.3",
     "prettier": "^3.10.3",
