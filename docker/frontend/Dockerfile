@@ -1,6 +1,6 @@
 # Conduit frontend for the self-hosted instance, built from an exact upstream commit (the upstream pin).
 # Moving the pin means re-checking the four auth-fixture assumptions in issue #6 and the patch anchor below,
-# and updating the third-party notices (THIRD_PARTY_NOTICES.md, added in a later issue).
+# and updating the third-party notices (THIRD_PARTY_NOTICES.md; checklist in docs/setup-and-maintenance.md).
 ARG FRONTEND_COMMIT=a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c
 
 # The build Node is pinned independently of the project Node. It must satisfy the Angular CLI engines
