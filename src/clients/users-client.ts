@@ -9,6 +9,17 @@ export class UsersClient {
     return this.request.post('/api/users', { data: { user } });
   }
 
+  /**
+   * Posts the given body as JSON, as is, for tests of the API's validation of its shape. A string
+   * is sent as raw JSON text, for example a malformed one.
+   */
+  registerRaw(body: unknown): Promise<APIResponse> {
+    return this.request.post('/api/users', {
+      data: body,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
   login(credentials: LoginCredentials): Promise<APIResponse> {
     return this.request.post('/api/users/login', { data: { user: credentials } });
   }
