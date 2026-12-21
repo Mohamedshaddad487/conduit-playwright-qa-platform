@@ -1,11 +1,13 @@
 import { test as base, expect } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
+import { ArticlesClient } from '../clients/articles-client';
 import { TagsClient } from '../clients/tags-client';
 import { UsersClient } from '../clients/users-client';
 import { uniqueNewUser } from '../data/users';
 import { ArticlePage } from '../pages/article-page';
 import { EditorPage } from '../pages/editor-page';
 import { HeaderPage } from '../pages/header-page';
+import { HomePage } from '../pages/home-page';
 import { LoginPage } from '../pages/login-page';
 import { RegisterPage } from '../pages/register-page';
 import type { NewUser, UserEnvelope } from '../types/api';
@@ -14,6 +16,7 @@ import type { NewUser, UserEnvelope } from '../types/api';
 const TOKEN_STORAGE_KEY = 'jwtToken';
 
 export interface ApiClients {
+  articles: ArticlesClient;
   users: UsersClient;
   tags: TagsClient;
 }
@@ -23,7 +26,11 @@ export interface TestUser extends NewUser {
 }
 
 function clientsFor(request: APIRequestContext): ApiClients {
-  return { users: new UsersClient(request), tags: new TagsClient(request) };
+  return {
+    articles: new ArticlesClient(request),
+    users: new UsersClient(request),
+    tags: new TagsClient(request),
+  };
 }
 
 interface Fixtures {
@@ -48,6 +55,7 @@ interface Fixtures {
   editorPage: EditorPage;
   articlePage: ArticlePage;
   header: HeaderPage;
+  homePage: HomePage;
 }
 
 export const test = base.extend<Fixtures>({
@@ -124,6 +132,10 @@ export const test = base.extend<Fixtures>({
 
   header: async ({ page }, use) => {
     await use(new HeaderPage(page));
+  },
+
+  homePage: async ({ page }, use) => {
+    await use(new HomePage(page));
   },
 });
 

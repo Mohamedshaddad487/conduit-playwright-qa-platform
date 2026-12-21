@@ -1,0 +1,15 @@
+import type { Locator, Page } from '@playwright/test';
+
+/** The home page and its global feed. Locators and actions only; assertions stay in the tests. */
+export class HomePage {
+  constructor(private readonly page: Page) {}
+
+  async goto(): Promise<void> {
+    await this.page.goto('/');
+  }
+
+  /** An article preview in the feed, found by its exact title. */
+  feedArticle(title: string): Locator {
+    return this.page.getByRole('heading', { level: 1, name: title, exact: true });
+  }
+}
