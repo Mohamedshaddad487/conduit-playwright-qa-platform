@@ -1,5 +1,6 @@
 import { expect, test } from '../../src/fixtures';
 import { seedArticle, uniqueNewArticle, uniqueTag } from '../../src/data/articles';
+import { seedComment } from '../../src/data/comments';
 import type {
   ArticleEnvelope,
   ArticlesEnvelope,
@@ -243,4 +244,69 @@ test('a new tagList on update replaces the old tags', async ({ api }) => {
   expect(((await response.json()) as ArticleEnvelope).article.tagList).toEqual(tagList);
   const fetched = await api.articles.get(created.slug);
   expect(((await fetched.json()) as ArticleEnvelope).article.tagList).toEqual(tagList);
+});
+
+test('updating an article without a token returns 401 and leaves it unchanged', async ({
+  api,
+  anonymousApi,
+}) => {
+  const created = await seedArticle(api.articles);
+
+  const response = await anonymousApi.articles.update(created.slug, { body: 'No token.' });
+
+  expect(response.status()).toBe(401);
+  const fetched = await api.articles.get(created.slug);
+  expect(((await fetched.json()) as ArticleEnvelope).article.body).toBe(created.body);
+});
+
+test('updating an unknown slug returns 404', async ({ api }) => {
+  const response = await api.articles.update(`no-such-article-${uniqueTag()}`, { body: 'x' });
+
+  expect(response.status()).toBe(404);
+  expect(((await response.json()) as ErrorsEnvelope).errors).toEqual({ article: ['not found'] });
+});
+
+test('deleting an article without a token returns 401 and leaves it in place', async ({
+  api,
+  anonymousApi,
+}) => {
+  const created = await seedArticle(api.articles);
+
+  const response = await anonymousApi.articles.delete(created.slug);
+
+  expect(response.status()).toBe(401);
+  expect((await api.articles.get(created.slug)).status()).toBe(200);
+});
+
+test('deleting an unknown slug, or an article a second time, returns 404', async ({ api }) => {
+  const created = await seedArticle(api.articles);
+  expect((await api.articles.delete(created.slug)).status()).toBe(204);
+
+  for (const slug of [`no-such-article-${uniqueTag()}`, created.slug]) {
+    const response = await api.articles.delete(slug);
+
+    expect(response.status(), slug).toBe(404);
+    expect(((await response.json()) as ErrorsEnvelope).errors, slug).toEqual({
+      article: ['not found'],
+    });
+  }
+});
+
+test('an article with comments and favorites is deleted, and its comments are then not found', async ({
+  api,
+  otherApi,
+  otherUser,
+}) => {
+  const { slug } = await seedArticle(api.articles);
+  await seedComment(otherApi.comments, slug);
+  expect((await otherApi.articles.favorite(slug)).status()).toBe(200);
+
+  const response = await api.articles.delete(slug);
+
+  expect(response.status()).toBe(204);
+  const comments = await otherApi.comments.list(slug);
+  expect(comments.status()).toBe(404);
+  expect(((await comments.json()) as ErrorsEnvelope).errors).toEqual({ article: ['not found'] });
+  const favorites = await otherApi.articles.list({ favorited: otherUser.username });
+  expect(await favorites.json()).toEqual({ articles: [], articlesCount: 0 });
 });

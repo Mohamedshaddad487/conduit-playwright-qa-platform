@@ -25,6 +25,18 @@ test("the tag list includes a new article's tags", async ({ api, anonymousApi })
   expect(body.tags).toEqual(expect.arrayContaining(tags));
 });
 
+test('a tag used by two articles is listed once', async ({ api, otherApi, anonymousApi }) => {
+  const tag = uniqueTag();
+  await seedArticle(api.articles, { ...uniqueNewArticle(), tagList: [tag] });
+  await seedArticle(otherApi.articles, { ...uniqueNewArticle(), tagList: [tag] });
+
+  const response = await anonymousApi.tags.list();
+
+  expect(response.status()).toBe(200);
+  const { tags } = (await response.json()) as TagsEnvelope;
+  expect(tags.filter((t) => t === tag)).toEqual([tag]);
+});
+
 test('filtering the global feed by tag returns only the articles with that tag', async ({
   api,
   anonymousApi,
