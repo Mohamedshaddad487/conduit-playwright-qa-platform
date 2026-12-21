@@ -5,7 +5,7 @@ import { UsersClient } from '../clients/users-client';
 import { uniqueNewUser } from '../data/users';
 import { ArticlePage } from '../pages/article-page';
 import { EditorPage } from '../pages/editor-page';
-import { Header } from '../pages/header';
+import { Header } from '../pages/header-page';
 import { LoginPage } from '../pages/login-page';
 import { RegisterPage } from '../pages/register-page';
 import type { NewUser, UserEnvelope } from '../types/api';
@@ -38,7 +38,10 @@ interface Fixtures {
   newUser: NewUser;
   /** A page with no stored token, for register, login and logout tests. */
   unauthenticatedPage: Page;
-  /** A page signed in as `testUser`: the token is set by an init script before any page loads. */
+  /**
+   * A page signed in as `testUser`: the token is set by an init script before any page loads.
+   * Request it in the test next to the page-object fixtures; they share the same page.
+   */
   authenticatedPage: Page;
   registerPage: RegisterPage;
   loginPage: LoginPage;

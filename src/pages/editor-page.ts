@@ -1,10 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-
-export interface NewArticle {
-  title: string;
-  description: string;
-  body: string;
-}
+import type { NewArticle } from '../types/api';
 
 /** The new-article form. Locators and actions only; assertions stay in the tests. */
 export class EditorPage {
