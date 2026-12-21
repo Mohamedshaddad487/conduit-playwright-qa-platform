@@ -13,7 +13,10 @@
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "test": "playwright test --project=ui --project=api --project=hybrid --grep-invert @quarantine"
+    "test": "playwright test --project=ui --project=api --project=hybrid --grep-invert @quarantine",
+    "stack:up": "node scripts/ensure-signing-key.ts && docker compose --env-file .env up -d --build --wait",
+    "stack:down": "node scripts/ensure-signing-key.ts && docker compose --env-file .env down -v",
+    "test:scripts": "node --test \"scripts/*.test.ts\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
