@@ -14,7 +14,8 @@ export class CommentsClient {
     return this.request.get(`/api/articles/${encodeURIComponent(slug)}/comments`);
   }
 
-  delete(slug: string, id: number): Promise<APIResponse> {
+  /** A string id is for tests of the API's own validation of the id, for example a non-numeric one. */
+  delete(slug: string, id: number | string): Promise<APIResponse> {
     return this.request.delete(`/api/articles/${encodeURIComponent(slug)}/comments/${id}`);
   }
 }
