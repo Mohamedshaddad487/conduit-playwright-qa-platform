@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { uniqueNewArticle, uniqueTag } from '../../src/data/articles';
 import { expect, test } from '../../src/fixtures';
 
@@ -95,4 +96,28 @@ test('a tag typed but not confirmed with Enter is still published with the artic
   await expect(authenticatedPage).toHaveURL(/\/article\//);
   await expect(articlePage.title).toHaveText(article.title);
   await expect(articlePage.tags).toHaveText([tag]);
+});
+
+test('an unknown slug in the editor shows an empty form and no error', async ({
+  authenticatedPage,
+  editorPage,
+}) => {
+  const slug = `no-such-article-${randomUUID()}`;
+  const articleLoaded = authenticatedPage.waitForResponse(
+    (response) => new URL(response.url()).pathname === `/api/articles/${slug}`,
+  );
+
+  await editorPage.goto(slug);
+
+  expect((await articleLoaded).status()).toBe(404);
+  // Known bug K4: the 404 is not shown, so the editor of an unknown article looks like a new one.
+  // This asserts what a user sees today; when the app shows an error this test fails, which is the
+  // signal to update it.
+  await expect(authenticatedPage).toHaveURL(`/editor/${slug}`);
+  await expect(editorPage.title).toHaveValue('');
+  await expect(editorPage.description).toHaveValue('');
+  await expect(editorPage.body).toHaveValue('');
+  await expect(editorPage.tagPills).toHaveCount(0);
+  // The empty tag list is a list without links too, so count error items, not lists.
+  await expect(editorPage.errors().getByRole('listitem')).toHaveCount(0);
 });
