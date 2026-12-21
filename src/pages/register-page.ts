@@ -6,13 +6,17 @@ export class RegisterPage {
   private readonly username: Locator;
   private readonly email: Locator;
   private readonly password: Locator;
-  private readonly submit: Locator;
+  /** The Sign up button; disabled until username, email and password are all filled. */
+  readonly submitButton: Locator;
+  /** The "Have an account?" link to the sign-in form. */
+  readonly haveAccountLink: Locator;
 
   constructor(private readonly page: Page) {
     this.username = page.getByPlaceholder('Username');
     this.email = page.getByPlaceholder('Email');
     this.password = page.getByPlaceholder('Password');
-    this.submit = page.getByRole('button', { name: 'Sign up' });
+    this.submitButton = page.getByRole('button', { name: 'Sign up' });
+    this.haveAccountLink = page.getByRole('link', { name: 'Have an account?' });
   }
 
   async goto(): Promise<void> {
@@ -20,10 +24,22 @@ export class RegisterPage {
   }
 
   async register(user: NewUser): Promise<void> {
-    await this.username.fill(user.username);
-    await this.email.fill(user.email);
-    await this.password.fill(user.password);
-    await this.submit.click();
+    await this.fillForm(user);
+    await this.submitButton.click();
+  }
+
+  /** Fills only the given fields, without submitting. */
+  async fillForm(user: Partial<NewUser>): Promise<void> {
+    const fields: [Locator, string | undefined][] = [
+      [this.username, user.username],
+      [this.email, user.email],
+      [this.password, user.password],
+    ];
+    for (const [field, value] of fields) {
+      if (value !== undefined) {
+        await field.fill(value);
+      }
+    }
   }
 
   /** The server's validation errors shown above the form, for example "email has already been taken". */
