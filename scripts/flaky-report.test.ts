@@ -135,6 +135,14 @@ describe('flaky-report', () => {
     assert.match(result.summary, /not found|missing/i);
   });
 
+  test('a report without suites warns instead of claiming no flaky tests', () => {
+    const result = run(write('results.json', '{}'));
+
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /::warning::/);
+    assert.doesNotMatch(result.summary, /No flaky tests/);
+  });
+
   test('an empty or malformed report does not fail the job', () => {
     for (const content of ['', '{not json', '{}']) {
       const result = run(write('results.json', content));

@@ -44,6 +44,9 @@ function main(reportPath: string | undefined): void {
   let parsed: JsonSuite;
   try {
     parsed = JSON.parse(readFileSync(reportPath ?? '', 'utf8')) as JsonSuite;
+    if (!Array.isArray(parsed.suites)) {
+      throw new Error('not a Playwright JSON report');
+    }
   } catch {
     console.log(
       `::warning::Flaky report skipped: JSON report not found or unreadable (${reportPath})`,
