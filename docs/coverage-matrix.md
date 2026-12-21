@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 133 tests in the `ui`, `api` and `hybrid` projects (54 ui, 37 api, 42 hybrid), 5 of them `@critical`.
+- **Baseline today:** 141 tests in the `ui`, `api` and `hybrid` projects (54 ui, 45 api, 42 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -230,18 +230,18 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Articles | DELETE /articles/:slug | **A064** 404 for an unknown slug | api | Gap | medium |
 | Articles | DELETE /articles/:slug | **A065** Deleting a second time returns 404 (boundary) | api | Gap (same test as A064) | low |
 | Articles | DELETE /articles/:slug | **A066** An article with comments and favorites is deleted with 204 and its comments endpoint then returns 404 | api | Gap | medium |
-| Articles list | GET /articles | **A067** The unfiltered list returns the newest article first with `articlesCount`, and list items carry no `body` | api | Gap | medium |
+| Articles list | GET /articles | **A067** The unfiltered list returns the newest article first with `articlesCount`, and list items carry no `body` | api | Covered: `tests/api/feed.spec.ts` — "the unfiltered global feed lists the newest article first, counts all and omits bodies" | medium |
 | Articles list | GET /articles?author= | **A068** Only that author's articles, newest first | api | Covered: `tests/api/feed.spec.ts` — "the global feed lists an author's articles newest first" | high |
 | Articles list | GET /articles?tag= | **A069** Only articles with that tag | api | Covered: `tests/api/tags.spec.ts` — "filtering the global feed by tag returns only the articles with that tag" | high |
-| Articles list | GET /articles?favorited= | **A070** Only the articles the named user favorited | api | Gap | high |
-| Articles list | GET /articles?tag=&author= | **A071** Combined filters return the intersection | api | Gap | medium |
-| Articles list | GET /articles?author=, tag=, favorited= | **A072** An unknown author, tag or username returns 200 with an empty list and count 0, not 404 | api | Gap | medium |
+| Articles list | GET /articles?favorited= | **A070** Only the articles the named user favorited | api | Covered: `tests/api/feed.spec.ts` — "the favorited filter lists only the articles the named user favorited" | high |
+| Articles list | GET /articles?tag=&author= | **A071** Combined filters return the intersection | api | Covered: `tests/api/feed.spec.ts` — "the tag and author filters together return only the articles matching both" | medium |
+| Articles list | GET /articles?author=, tag=, favorited= | **A072** An unknown author, tag or username returns 200 with an empty list and count 0, not 404 | api | Covered: `tests/api/feed.spec.ts` — "an unknown author, tag or favoriting user gives an empty list, not a 404" | medium |
 | Articles list | GET /articles?limit=&offset= | **A073** `limit` and `offset` page through a tag, newest first | api | Covered: `tests/api/feed.spec.ts` — "limit and offset page through a tag, newest first" | high |
-| Articles list | GET /articles | **A074** Default limit is 20: 21 articles under one tag return 20 and `articlesCount` 21 | api | Gap | medium |
-| Articles list | GET /articles?offset= | **A075** An offset beyond the total returns an empty list and the unchanged `articlesCount` (boundary) | api | Gap | medium |
-| Articles list | GET /articles?limit= | **A076** A non-numeric `limit` returns 422 | api | Gap | low |
+| Articles list | GET /articles | **A074** Default limit is 20: 21 articles under one tag return 20 and `articlesCount` 21 | api | Covered: `tests/api/feed.spec.ts` — "without a limit the global feed returns 20 articles and counts all 21" | medium |
+| Articles list | GET /articles?offset= | **A075** An offset beyond the total returns an empty list and the unchanged `articlesCount` (boundary) | api | Covered: `tests/api/feed.spec.ts` — "an offset at or beyond the total gives an empty list and the unchanged count" | medium |
+| Articles list | GET /articles?limit= | **A076** A non-numeric `limit` returns 422 | api | Covered: `tests/api/feed.spec.ts` — "a non-numeric limit returns 422 with an error on limit" | low |
 | Articles list | GET /articles?limit= | **A077** `limit` of 0 or a negative number | api | Out of scope: below the spec minimum of 1 and the backend is lenient (K8); not asserted | low |
-| Articles list | GET /articles | **A078** With a token, `favorited` is true for the articles the reader favorited | api | Gap | medium |
+| Articles list | GET /articles | **A078** With a token, `favorited` is true for the articles the reader favorited | api | Covered: `tests/api/feed.spec.ts` — "a signed-in reader sees favorited true only on the articles they favorited" | medium |
 | Articles list | GET /articles | **A079** An invalid token on this public endpoint | api | Out of scope: the spec text lists 401 but the backend ignores the token (K8); the pinned spec suite does not assert it | low |
 | Your Feed | GET /articles/feed | **A080** Only the articles of followed authors | api | Covered: `tests/api/feed.spec.ts` — "Your Feed lists only the articles of followed authors" | high |
 | Your Feed | GET /articles/feed | **A081** 401 without a token | api | Covered: `tests/api/feed.spec.ts` — "Your Feed without a token returns 401" | high |
@@ -306,21 +306,21 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Current user | 6 | 9 | 1 | 16 | 7 |
 | Profiles | 2 | 8 | 1 | 11 | 8 |
 | Articles | 8 | 16 | 1 | 25 | 13 |
-| Articles list | 3 | 8 | 2 | 13 | 8 |
+| Articles list | 11 | 0 | 2 | 13 | 0 |
 | Your Feed | 2 | 4 | 0 | 6 | 4 |
 | Favorites | 3 | 6 | 0 | 9 | 6 |
 | Comments | 4 | 11 | 0 | 15 | 10 |
 | Tags | 2 | 1 | 1 | 4 | 1 |
 | Cross-cutting | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **37** | **70** | **7** | **114** | **64** |
+| **Total** | **45** | **62** | **7** | **114** | **56** |
 
 ### New tests needed
 
-The estimate is one test per gap row, minus the 9 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
+The estimate is one test per gap row, minus the 6 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
 - **UI and hybrid:** none left: every UI row is covered or out of scope.
-- **API:** 64 new tests.
-- **Total:** 64 new tests, which would take the suite from 133 to 197 (plus the 3 smoke tests).
+- **API:** 56 new tests.
+- **Total:** 56 new tests, which would take the suite from 141 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 

@@ -30,8 +30,11 @@ export class ArticlesClient {
     return this.request.delete(`/api/articles/${encodeURIComponent(slug)}/favorite`);
   }
 
-  /** The global feed, newest first, narrowed by the given filters. */
-  list(query: ArticleListQuery = {}): Promise<APIResponse> {
+  /**
+   * The global feed, newest first, narrowed by the given filters. Raw string values are for
+   * tests of the API's own validation of the query, for example a non-numeric `limit`.
+   */
+  list(query: ArticleListQuery | Record<string, string> = {}): Promise<APIResponse> {
     return this.request.get('/api/articles', { params: { ...query } });
   }
 
