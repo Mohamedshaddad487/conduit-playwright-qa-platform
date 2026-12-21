@@ -15,6 +15,7 @@ interface JsonTest {
 interface JsonSpec {
   title?: string;
   file?: string;
+  line?: number;
   tests?: JsonTest[];
 }
 interface JsonSuite {
@@ -35,7 +36,10 @@ function collect(suite: JsonSuite, rows: Map<string, Row>): void {
   for (const spec of suite.specs ?? []) {
     for (const test of spec.tests ?? []) {
       if (test.status === 'skipped') continue;
-      const name = `${test.projectName ?? '?'} › ${spec.file ?? '?'} › ${spec.title ?? '?'}`;
+      // The line keeps two tests with the same title under different describe blocks apart.
+      const where =
+        spec.line === undefined ? (spec.file ?? '?') : `${spec.file ?? '?'}:${spec.line}`;
+      const name = `${test.projectName ?? '?'} › ${where} › ${spec.title ?? '?'}`;
       const row = rows.get(name) ?? { name, runs: 0, failed: 0 };
       row.runs += 1;
       if (test.status === 'unexpected' || test.status === 'flaky') row.failed += 1;
@@ -129,6 +133,15 @@ function quarantine(reportPath: string | undefined): number {
     console.log(`::warning title=${title}::JSON report not found or unreadable (${reportPath}).`);
     emit(
       '## Quarantine run\n\nThe JSON report is missing or unreadable, so the outcome is unknown.\n',
+    );
+    return 0;
+  }
+  if (report.errors > 0) {
+    console.log(
+      `::warning title=${title}::The run had ${report.errors} global error(s), so the outcome is unknown.`,
+    );
+    emit(
+      `## Quarantine run\n\nThe run had ${report.errors} global error(s) (for example a spec that fails to load), so the outcome is unknown.\n`,
     );
     return 0;
   }

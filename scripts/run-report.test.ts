@@ -23,7 +23,7 @@ type Status = 'expected' | 'unexpected' | 'flaky' | 'skipped';
 
 // One spec per title; each status is one run (one entry in `tests`, as with --repeat-each).
 function report(
-  specs: { title: string; project?: string; runs: Status[] }[],
+  specs: { title: string; project?: string; line?: number; runs: Status[] }[],
   errors: unknown[] = [],
 ) {
   return {
@@ -34,6 +34,7 @@ function report(
         specs: specs.map((s) => ({
           title: s.title,
           file: 'a.spec.ts',
+          line: s.line,
           tests: s.runs.map((status) => ({ projectName: s.project ?? 'ui', status, results: [] })),
         })),
       },
@@ -73,6 +74,21 @@ describe('run-report stress', () => {
     assert.match(result.stdout, /::warning title=Stress run::1 quarantine candidate failed/);
     assert.match(result.summary, /\| ui › a\.spec\.ts › wobbly \| 1 \| 3 \|/);
     assert.doesNotMatch(result.summary, /steady/);
+  });
+
+  test('keeps same-titled tests on different lines apart', () => {
+    const path = write(
+      'r.json',
+      JSON.stringify(
+        report([
+          { title: 'same', line: 3, runs: ['expected', 'expected'] },
+          { title: 'same', line: 9, runs: ['unexpected', 'expected'] },
+        ]),
+      ),
+    );
+    const result = run('stress', path);
+    assert.match(result.summary, /a\.spec\.ts:9 . same \| 1 \| 2 \|/);
+    assert.doesNotMatch(result.summary, /a\.spec\.ts:3/);
   });
 
   test('stays green with a notice when nothing failed', () => {
@@ -149,6 +165,16 @@ describe('run-report quarantine', () => {
     assert.equal(result.status, 0);
     assert.match(result.stdout, /2 quarantined tests ran: 1 still failing/);
     assert.match(result.summary, /\| ui › a\.spec\.ts › q1 \| 1 \| 1 \|/);
+  });
+
+  test('does not call a run with global errors "no quarantined tests"', () => {
+    const result = run(
+      'quarantine',
+      write('r.json', JSON.stringify(report([], [{ message: 'boom' }]))),
+    );
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /global error/);
+    assert.doesNotMatch(result.summary, /No quarantined tests/);
   });
 
   test('warns and exits 0 when the report is missing', () => {
