@@ -1,0 +1,65 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const isCI = !!process.env.CI;
+
+const baseURL = process.env.BASE_URL || 'http://localhost:4200';
+const apiURL = process.env.API_URL || 'http://localhost:8080';
+const smokeBaseURL = process.env.SMOKE_BASE_URL || 'https://demo.realworld.show';
+const smokeApiURL = process.env.SMOKE_API_URL || 'https://api.realworld.show';
+
+// Reporters are global in Playwright, not per project. The smoke job must pass
+// `--reporter=list,github` so no HTML report is produced for the public demo (ADR 0002).
+export default defineConfig({
+  retries: isCI ? 1 : 0,
+  workers: isCI ? 2 : undefined,
+  forbidOnly: isCI,
+  reporter: isCI
+    ? [['list'], ['github'], ['html', { open: 'never' }]]
+    : [['list'], ['html', { open: 'never' }]],
+  timeout: 30_000,
+  expect: { timeout: 5_000 },
+  use: {
+    actionTimeout: 10_000,
+    navigationTimeout: 15_000,
+    trace: isCI ? 'on-first-retry' : 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: isCI ? 'retain-on-failure' : 'off',
+  },
+  projects: [
+    {
+      name: 'ui',
+      testDir: './tests/ui',
+      fullyParallel: true,
+      use: { ...devices['Desktop Chrome'], baseURL },
+      metadata: { apiURL },
+    },
+    {
+      // No browser: API tests use the request fixture only.
+      name: 'api',
+      testDir: './tests/api',
+      fullyParallel: true,
+      use: { baseURL: apiURL },
+    },
+    {
+      name: 'hybrid',
+      testDir: './tests/hybrid',
+      fullyParallel: true,
+      use: { ...devices['Desktop Chrome'], baseURL },
+      metadata: { apiURL },
+    },
+    {
+      // Opt-in, read-only checks against the public demo. Never records trace or video.
+      name: 'smoke',
+      testDir: './tests/smoke',
+      timeout: 45_000,
+      expect: { timeout: 10_000 },
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: smokeBaseURL,
+        trace: 'off',
+        video: 'off',
+      },
+      metadata: { apiURL: smokeApiURL },
+    },
+  ],
+});

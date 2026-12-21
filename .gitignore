@@ -7,3 +7,5 @@ playwright-report/
 allure-results/
 allure-report/
 /.scratch/
+blob-report/
+playwright/.cache/

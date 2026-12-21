@@ -19,3 +19,11 @@ Issues live in GitHub Issues for this repo (via the `gh` CLI). See `docs/agents/
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Commands
+
+- `npm ci`: install dependencies from the lockfile (Node version in `.nvmrc`).
+- `npm run typecheck`: TypeScript strict check, no emit.
+- `npm run lint`: ESLint (flat config; bans fixed sleeps, network-idle waits and forced actions).
+- `npm run format:check`: Prettier check. `npm run format` rewrites files.
+- `npm test`: default run of the `ui`, `api` and `hybrid` projects, excluding `@quarantine`. The `smoke` project is opt-in (`npx playwright test --project=smoke`).
