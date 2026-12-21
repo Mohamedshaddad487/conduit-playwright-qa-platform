@@ -1,15 +1,18 @@
 import { expect, test } from '../../src/fixtures';
-import { seedArticle, uniqueNewArticle, uniqueTag } from '../../src/data/articles';
+import {
+  seedArticle,
+  seedArticlesInOrder,
+  uniqueNewArticle,
+  uniqueTag,
+} from '../../src/data/articles';
 
 test('the tag filter shows only the articles with that tag', async ({ page, api, homePage }) => {
   const tag = uniqueTag();
-  const tagged = [
-    await seedArticle(api.articles, { ...uniqueNewArticle(), tagList: [tag] }),
-    await seedArticle(api.articles, { ...uniqueNewArticle(), tagList: [tag] }),
-  ];
+  const tagged = await seedArticlesInOrder(api.articles, 2, [tag]);
   const untagged = await seedArticle(api.articles, { ...uniqueNewArticle(), tagList: [] });
   await homePage.goto();
-  // Let the global feed finish loading first: at the pinned frontend a late global-feed response
+  // The global feed holds at least the articles seeded above, so it is never empty here.
+  // Let it finish loading first: at the pinned frontend a late global-feed response
   // overwrites the filtered list (each query is subscribed without cancelling).
   await expect(homePage.feedArticles().first()).toBeVisible();
 

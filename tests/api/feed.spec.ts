@@ -15,7 +15,7 @@ test("the global feed lists an author's articles newest first", async ({
   const { articles, articlesCount } = (await response.json()) as ArticlesEnvelope;
   expect(articlesCount).toBe(3);
   expect(articles.map((a) => a.slug)).toEqual(seeded.map((a) => a.slug).reverse());
-  expect(articles.every((a) => a.author.username === testUser.username)).toBe(true);
+  expect(new Set(articles.map((a) => a.author.username))).toEqual(new Set([testUser.username]));
 });
 
 test('Your Feed lists only the articles of followed authors', async ({
