@@ -65,3 +65,98 @@ jobs:
           path: playwright-report/
           retention-days: 14
           if-no-files-found: warn
+
+  # Not a required check: a regression failure is fixed forward and reverted if not fixed the same day.
+  regression:
+    name: regression
+    needs: static
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      BASE_URL: http://localhost:4200
+      API_URL: http://localhost:8080
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/stack
+      - run: npm test
+      # Always exits 0: a pass-on-retry warns, it never fails the job.
+      - name: Flaky tests post-step
+        if: ${{ !cancelled() }}
+        run: node scripts/flaky-report.ts test-results/results.json
+      - name: Upload Playwright HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: regression-playwright-report
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Upload raw results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: regression-raw-results
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: warn
+
+  # The only job with pages: write and id-token: write. Deploys only from a push to main, also when
+  # the regression tests failed (the failing report is the point); not when regression was skipped or cancelled.
+  pages:
+    name: pages
+    needs: regression
+    if: ${{ !cancelled() && (needs.regression.result == 'success' || needs.regression.result == 'failure') && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download the HTML report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: regression-playwright-report
+          path: site/playwright
+      - name: Write the root page
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          cat > site/index.html <<HTML
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1" />
+              <title>Conduit Playwright QA Platform: reports</title>
+            </head>
+            <body>
+              <h1>Conduit Playwright QA Platform</h1>
+              <p>Latest <code>main</code> run (commit ${SHA:0:7}), no history.</p>
+              <ul>
+                <li><a href="playwright/">Playwright HTML report</a></li>
+              </ul>
+            </body>
+          </html>
+          HTML
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
