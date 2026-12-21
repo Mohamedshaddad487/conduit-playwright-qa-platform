@@ -18,6 +18,11 @@ export class HomePage {
     return this.page.getByRole('link', { name: 'Global Feed' });
   }
 
+  /** The "Your Feed" tab, shown only to a signed-in user. */
+  yourFeedTab(): Locator {
+    return this.page.getByRole('link', { name: 'Your Feed' });
+  }
+
   /** Every article preview in the feed, whatever its title. */
   feedArticles(): Locator {
     return this.page.getByRole('link', { name: /Read more/ });
