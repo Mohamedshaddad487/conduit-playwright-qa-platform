@@ -38,14 +38,23 @@ test('Enter in the tag field adds a pill, clears the field and does not submit t
   const tag = uniqueTag();
   await editorPage.goto();
   await expect(authenticatedPage).toHaveURL('/editor');
+  const createRequests: string[] = [];
+  authenticatedPage.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/articles') {
+      createRequests.push(request.url());
+    }
+  });
 
-  // The form is empty, so a submit would show the "can't be blank" errors.
   await editorPage.addTag(tag);
 
   await expect(editorPage.tagPill(tag)).toBeVisible();
   await expect(editorPage.tagInput).toHaveValue('');
-  await expect(editorPage.errors().getByRole('listitem')).toHaveCount(0);
   await expect(authenticatedPage).toHaveURL('/editor');
+  // A real submit of the empty form ends in "can't be blank" errors. Once they are shown, any
+  // create request sent by the Enter above would have been seen too, so exactly one was sent.
+  await editorPage.submit();
+  await expect(editorPage.errors().getByRole('listitem').first()).toBeVisible();
+  expect(createRequests).toHaveLength(1);
 });
 
 test('a tag removed with its remove icon is not published with the article', async ({
