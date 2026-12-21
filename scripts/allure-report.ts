@@ -21,7 +21,7 @@ const PLACEHOLDER = `<!doctype html>
 `;
 
 function generate(resultsDir: string, reportDir: string): void {
-  if (process.env.ALLURE_FORCE_FAILURE) {
+  if (process.env.ALLURE_FORCE_FAILURE === '1') {
     throw new Error('forced by ALLURE_FORCE_FAILURE');
   }
   const cli = join(import.meta.dirname, '..', 'node_modules', 'allure', 'cli.js');
@@ -43,8 +43,12 @@ function main(resultsDir: string | undefined, reportDir: string | undefined): vo
   } catch (error) {
     const reason = (error instanceof Error ? error.message : String(error)).split('\n')[0];
     console.log(`::warning::Allure report generation failed, publishing a placeholder: ${reason}`);
-    mkdirSync(reportDir, { recursive: true });
-    writeFileSync(join(reportDir, 'index.html'), PLACEHOLDER);
+    try {
+      mkdirSync(reportDir, { recursive: true });
+      writeFileSync(join(reportDir, 'index.html'), PLACEHOLDER);
+    } catch {
+      console.log('::warning::Allure placeholder page could not be written');
+    }
   }
 }
 

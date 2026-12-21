@@ -10,9 +10,8 @@ const smokeApiURL = process.env.SMOKE_API_URL || 'https://api.realworld.show';
 // Reporters are global in Playwright, not per project. The smoke job must pass
 // `--reporter=list,github` so no HTML or JSON report is produced for the public demo (ADR 0002).
 // Allure results are written only when ALLURE=1, which only the regression run sets.
-const allureReporter: ['allure-playwright', { resultsDir: string }][] = process.env.ALLURE
-  ? [['allure-playwright', { resultsDir: 'allure-results' }]]
-  : [];
+const allureReporter: ['allure-playwright', { resultsDir: string }][] =
+  process.env.ALLURE === '1' ? [['allure-playwright', { resultsDir: 'allure-results' }]] : [];
 
 export default defineConfig({
   retries: isCI ? 1 : 0,

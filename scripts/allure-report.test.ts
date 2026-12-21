@@ -38,6 +38,10 @@ function writeResult(): void {
   );
 }
 
+function readIndex(): string {
+  return readFileSync(join(outDir, 'index.html'), 'utf8');
+}
+
 function run(env: Record<string, string> = {}) {
   return spawnSync(process.execPath, [script, resultsDir, outDir], {
     encoding: 'utf8',
@@ -51,8 +55,9 @@ describe('allure-report', () => {
     const result = run();
     assert.equal(result.status, 0);
     assert.doesNotMatch(result.stdout, /::warning::/);
-    assert.match(readFileSync(join(outDir, 'index.html'), 'utf8'), /<html/i);
-    assert.doesNotMatch(readFileSync(join(outDir, 'index.html'), 'utf8'), /generation failed/i);
+    const index = readIndex();
+    assert.match(index, /<html/i);
+    assert.doesNotMatch(index, /generation failed/i);
   });
 
   test('a forced failure warns, writes a placeholder page and still exits 0', () => {
