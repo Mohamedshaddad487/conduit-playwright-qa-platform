@@ -13,6 +13,10 @@ export class ArticlePage {
   readonly deleteButton: Locator;
   /** The favorite toggle, whatever its state ("Favorite Article (0)" or "Unfavorite Article (1)"). */
   readonly favoriteButton: Locator;
+  readonly commentBox: Locator;
+  /** The text shown instead of the comment box to a visitor who is not signed in. */
+  readonly signInToComment: Locator;
+  private readonly postCommentButton: Locator;
 
   // Control names start with an icon-font glyph, so they are matched by their ending.
   constructor(private readonly page: Page) {
@@ -26,9 +30,29 @@ export class ArticlePage {
     this.favoriteButton = page
       .getByRole('button', { name: /(Favorite|Unfavorite) Article/ })
       .first();
+    this.commentBox = page.getByPlaceholder('Write a comment...');
+    this.signInToComment = page.getByText('to add comments on this article');
+    this.postCommentButton = page.getByRole('button', { name: 'Post Comment' });
   }
 
   async goto(slug: string): Promise<void> {
     await this.page.goto(`/article/${encodeURIComponent(slug)}`);
+  }
+
+  async postComment(body: string): Promise<void> {
+    await this.commentBox.fill(body);
+    await this.postCommentButton.click();
+  }
+
+  /** A posted comment, found by its exact text. */
+  comment(body: string): Locator {
+    // CSS last resort: a comment card has no role or label of its own.
+    return this.page.locator('.card').filter({ has: this.page.getByText(body, { exact: true }) });
+  }
+
+  /** Deletes a comment through its trash icon, shown only on the signed-in user's own comments. */
+  async deleteComment(body: string): Promise<void> {
+    // CSS last resort: the trash icon is a bare <i> with no role or label.
+    await this.comment(body).locator('.mod-options i').click();
   }
 }

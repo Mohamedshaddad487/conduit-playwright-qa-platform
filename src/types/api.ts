@@ -78,3 +78,19 @@ export interface UserUpdate {
 export interface ErrorsEnvelope {
   errors: Record<string, string[]>;
 }
+
+export interface Comment {
+  id: number;
+  body: string;
+  createdAt: string;
+  updatedAt: string;
+  author: Profile;
+}
+
+export interface CommentEnvelope {
+  comment: Comment;
+}
+
+export interface CommentsEnvelope {
+  comments: Comment[];
+}
