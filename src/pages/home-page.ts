@@ -23,6 +23,27 @@ export class HomePage {
     return this.page.getByRole('link', { name: 'Your Feed' });
   }
 
+  /** A tag in the Popular Tags sidebar; following it filters the feed to that tag. */
+  popularTag(tag: string): Locator {
+    // CSS last resort: the sidebar has no role or label; scoping keeps feed previews out.
+    return this.page.locator('.sidebar').getByRole('link', { name: tag, exact: true });
+  }
+
+  /** A button of the feed's pagination, by page number. */
+  paginationButton(pageNumber: number): Locator {
+    return this.pagination().getByRole('button', { name: String(pageNumber), exact: true });
+  }
+
+  /** Every button of the feed's pagination. */
+  paginationButtons(): Locator {
+    return this.pagination().getByRole('button');
+  }
+
+  private pagination(): Locator {
+    // CSS last resort: the pagination list has no label, and favorite buttons also show numbers.
+    return this.page.locator('.pagination');
+  }
+
   /** Every article preview in the feed, whatever its title. */
   feedArticles(): Locator {
     return this.page.getByRole('link', { name: /Read more/ });

@@ -1,5 +1,5 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import type { ArticleUpdate, NewArticle } from '../types/api';
+import type { ArticleListQuery, ArticleUpdate, NewArticle } from '../types/api';
 
 /** The articles resource. Returns raw responses; assertions stay in the tests. */
 export class ArticlesClient {
@@ -28,5 +28,15 @@ export class ArticlesClient {
 
   unfavorite(slug: string): Promise<APIResponse> {
     return this.request.delete(`/api/articles/${encodeURIComponent(slug)}/favorite`);
+  }
+
+  /** The global feed, newest first, narrowed by the given filters. */
+  list(query: ArticleListQuery = {}): Promise<APIResponse> {
+    return this.request.get('/api/articles', { params: { ...query } });
+  }
+
+  /** Your Feed: articles by the authors the request's user follows, newest first. */
+  feed(): Promise<APIResponse> {
+    return this.request.get('/api/articles/feed');
   }
 }

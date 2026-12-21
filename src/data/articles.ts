@@ -30,3 +30,19 @@ export async function seedArticle(
   }
   return ((await response.json()) as ArticleEnvelope).article;
 }
+
+/**
+ * Seeds `count` unique articles one after another, each with the given tags, and returns them
+ * oldest first. Sequential on purpose: lists are ordered by creation time, newest first.
+ */
+export async function seedArticlesInOrder(
+  articles: ArticlesClient,
+  count: number,
+  tagList: string[] = [],
+): Promise<Article[]> {
+  const seeded: Article[] = [];
+  for (let i = 0; i < count; i++) {
+    seeded.push(await seedArticle(articles, { ...uniqueNewArticle(), tagList }));
+  }
+  return seeded;
+}
