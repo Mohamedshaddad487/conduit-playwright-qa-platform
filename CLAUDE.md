@@ -27,7 +27,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - `npm run lint`: ESLint (flat config; bans fixed sleeps, network-idle waits and forced actions).
 - `npm run format:check`: Prettier check. `npm run format` rewrites files.
 - `npm test`: default run of the `ui`, `api` and `hybrid` projects, excluding `@quarantine`. The `smoke` project is opt-in (`npx playwright test --project=smoke`).
-- `npm run test:gate`: the gate selection over `ui`, `api` and `hybrid`: `@critical`, excluding `@quarantine` (currently selects 1 test, the tags test).
+- `npm run test:gate`: the gate selection over `ui`, `api` and `hybrid`: `@critical`, excluding `@quarantine`.
 - `npm run test:scripts`: Node built-in tests (`node --test`, no extra dependency) for the scripts in `scripts/`.
 - `npm run stack:up`: ensure `Jwt__SigningKey` in the git-ignored `.env`, then `docker compose up -d --build --wait` (API on port 8080; the first build takes minutes).
 - `npm run stack:down`: ensure the key, then `docker compose down -v`; the next `stack:up` starts with an empty database.
