@@ -17,3 +17,13 @@ A pin is the commit `ARG` in `docker/api/Dockerfile` (`API_COMMIT`) or `docker/f
 - [ ] Update `THIRD_PARTY_NOTICES.md`: the pinned commit and the license text, copied from the `LICENSE` file at the new commit, not from the default branch.
 - [ ] For a frontend pin, also update the `realworld` submodule entry to the submodule commit recorded at the new frontend commit.
 - [ ] Check that the repository URLs in both Dockerfiles and in `THIRD_PARTY_NOTICES.md` are still the current `realworld-apps` locations (the API moved there from its original owner).
+
+## Dependency updates
+
+Dependabot (`.github/dependabot.yml`) opens one grouped pull request per ecosystem each month, labelled `dependencies`, with at most 3 open per ecosystem. It covers GitHub Actions, npm and the Docker base images. It does not cover NuGet, and it never touches the upstream API and frontend commit pins.
+
+- **Security updates** are immediate and separate from the monthly version updates. Review and merge them as soon as they arrive.
+- **Upstream pins** move only through the "Moving an upstream pin" checklist above, never through Dependabot.
+- **Playwright bumps** (`@playwright/test`, `allure-playwright`) need a regression run before merging.
+- **Major bumps** are reviewed by hand. The `node` Docker image ignores major updates because we stay on Node 24 LTS (`.nvmrc`).
+- **Every Dependabot PR** needs the `static` and `critical` checks green before merging.

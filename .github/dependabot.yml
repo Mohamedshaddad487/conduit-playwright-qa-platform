@@ -5,7 +5,40 @@ updates:
       - /
       - /.github/actions/stack
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
     groups:
       github-actions:
         patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+    groups:
+      npm:
+        patterns: ['*']
+
+  # Stay on Node 24 LTS: ignore major bumps of the node image only.
+  # The upstream API and frontend commit pins (ARG lines) are not Dependabot
+  # targets and move only by hand, see docs/setup-and-maintenance.md.
+  - package-ecosystem: docker
+    directories:
+      - /docker/api
+      - /docker/frontend
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+    groups:
+      docker:
+        patterns: ['*']
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
