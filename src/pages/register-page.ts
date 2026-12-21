@@ -25,4 +25,10 @@ export class RegisterPage {
     await this.password.fill(user.password);
     await this.submit.click();
   }
+
+  /** The server's validation errors shown above the form, for example "email has already been taken". */
+  errors(): Locator {
+    // CSS last resort: the error list has no label, and the nav bar holds other lists.
+    return this.page.locator('.error-messages');
+  }
 }

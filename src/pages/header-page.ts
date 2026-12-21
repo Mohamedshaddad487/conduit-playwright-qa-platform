@@ -16,6 +16,11 @@ export class HeaderPage {
     return this.page.getByRole('navigation').getByRole('link', { name: 'Settings' });
   }
 
+  /** The Sign in link, shown only to a visitor who is not signed in. */
+  signInLink(): Locator {
+    return this.page.getByRole('navigation').getByRole('link', { name: 'Sign in' });
+  }
+
   /**
    * The app's debug auth-state accessor. Use it only as an extra check or to wait for
    * bootstrap, never as the only assertion. Returns 'unknown' until the app has installed it.

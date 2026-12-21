@@ -9,7 +9,9 @@ import { EditorPage } from '../pages/editor-page';
 import { HeaderPage } from '../pages/header-page';
 import { HomePage } from '../pages/home-page';
 import { LoginPage } from '../pages/login-page';
+import { ProfilePage } from '../pages/profile-page';
 import { RegisterPage } from '../pages/register-page';
+import { SettingsPage } from '../pages/settings-page';
 import type { NewUser, UserEnvelope } from '../types/api';
 
 /** The localStorage key the Conduit frontend reads its token from (verified at the pin, issue #6). */
@@ -41,6 +43,11 @@ interface Fixtures {
   testUser: TestUser;
   /** API clients sending the `Token` scheme for `testUser`. */
   api: ApiClients;
+  /**
+   * Builds API clients sending the `Token` scheme with any token, for example a malformed one in
+   * 401 tests. Their request contexts are disposed after the test.
+   */
+  apiAs: (token: string) => Promise<ApiClients>;
   /** Credentials for a user that does not exist yet, for tests that register through the form. */
   newUser: NewUser;
   /** A page with no stored token, for register, login and logout tests. */
@@ -56,6 +63,8 @@ interface Fixtures {
   articlePage: ArticlePage;
   header: HeaderPage;
   homePage: HomePage;
+  settingsPage: SettingsPage;
+  profilePage: ProfilePage;
 }
 
 export const test = base.extend<Fixtures>({
@@ -85,13 +94,21 @@ export const test = base.extend<Fixtures>({
     await use({ ...newUser, token: user.token });
   },
 
-  api: async ({ playwright, apiURL, testUser }, use) => {
-    const request = await playwright.request.newContext({
-      baseURL: apiURL,
-      extraHTTPHeaders: { Authorization: `Token ${testUser.token}` },
+  apiAs: async ({ playwright, apiURL }, use) => {
+    const contexts: APIRequestContext[] = [];
+    await use(async (token) => {
+      const request = await playwright.request.newContext({
+        baseURL: apiURL,
+        extraHTTPHeaders: { Authorization: `Token ${token}` },
+      });
+      contexts.push(request);
+      return clientsFor(request);
     });
-    await use(clientsFor(request));
-    await request.dispose();
+    await Promise.all(contexts.map((request) => request.dispose()));
+  },
+
+  api: async ({ apiAs, testUser }, use) => {
+    await use(await apiAs(testUser.token));
   },
 
   // Playwright requires a destructuring pattern as the first argument.
@@ -136,6 +153,14 @@ export const test = base.extend<Fixtures>({
 
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));
+  },
+
+  settingsPage: async ({ page }, use) => {
+    await use(new SettingsPage(page));
+  },
+
+  profilePage: async ({ page }, use) => {
+    await use(new ProfilePage(page));
   },
 });
 

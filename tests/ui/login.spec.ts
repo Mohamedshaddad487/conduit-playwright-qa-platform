@@ -13,3 +13,17 @@ test(
     await expect.poll(() => header.authState()).toBe('authenticated');
   },
 );
+
+test('signing in with a wrong password shows an error and stays on the form', async ({
+  unauthenticatedPage,
+  loginPage,
+  header,
+  testUser,
+}) => {
+  await loginPage.goto();
+  await loginPage.login({ email: testUser.email, password: `wrong-${testUser.password}` });
+
+  await expect(loginPage.errors()).toHaveText('credentials invalid');
+  await expect(unauthenticatedPage).toHaveURL('/login');
+  await expect(header.signInLink()).toBeVisible();
+});
