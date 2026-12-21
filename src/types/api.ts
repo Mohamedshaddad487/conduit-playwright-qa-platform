@@ -31,6 +31,38 @@ export interface NewArticle {
   title: string;
   description: string;
   body: string;
+  tagList?: string[];
+}
+
+/** The fields `PUT /api/articles/:slug` accepts; send only those being changed. */
+export interface ArticleUpdate {
+  title?: string;
+  description?: string;
+  body?: string;
+}
+
+export interface Profile {
+  username: string;
+  bio: string | null;
+  image: string | null;
+  following: boolean;
+}
+
+export interface Article {
+  slug: string;
+  title: string;
+  description: string;
+  body: string;
+  tagList: string[];
+  createdAt: string;
+  updatedAt: string;
+  favorited: boolean;
+  favoritesCount: number;
+  author: Profile;
+}
+
+export interface ArticleEnvelope {
+  article: Article;
 }
 
 /** The fields `PUT /api/user` accepts; send only those being changed. */

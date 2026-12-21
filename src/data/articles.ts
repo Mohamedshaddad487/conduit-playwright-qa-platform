@@ -9,3 +9,8 @@ export function uniqueNewArticle(): NewArticle {
     body: 'The article body.',
   };
 }
+
+/** A tag unique to one call, so a test can filter any list down to its own articles. */
+export function uniqueTag(): string {
+  return `tag-${randomUUID().slice(0, 13)}`;
+}
