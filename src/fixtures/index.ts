@@ -35,12 +35,26 @@ function clientsFor(request: APIRequestContext): ApiClients {
   };
 }
 
+async function registerTestUser(anonymousApi: ApiClients): Promise<TestUser> {
+  const newUser = uniqueNewUser();
+  const response = await anonymousApi.users.register(newUser);
+  if (!response.ok()) {
+    throw new Error(`Test user registration failed with status ${response.status()}`);
+  }
+  const { user } = (await response.json()) as UserEnvelope;
+  return { ...newUser, token: user.token };
+}
+
 interface Fixtures {
   apiURL: string;
   /** API clients with no Authorization header, for negative tests. */
   anonymousApi: ApiClients;
   /** A fresh user registered through the API for this test only. */
   testUser: TestUser;
+  /** A second fresh user, for tests about another user's data (for example a 403). */
+  otherUser: TestUser;
+  /** API clients sending the `Token` scheme for `otherUser`. */
+  otherApi: ApiClients;
   /** API clients sending the `Token` scheme for `testUser`. */
   api: ApiClients;
   /**
@@ -85,13 +99,15 @@ export const test = base.extend<Fixtures>({
   },
 
   testUser: async ({ anonymousApi }, use) => {
-    const newUser = uniqueNewUser();
-    const response = await anonymousApi.users.register(newUser);
-    if (!response.ok()) {
-      throw new Error(`Test user registration failed with status ${response.status()}`);
-    }
-    const { user } = (await response.json()) as UserEnvelope;
-    await use({ ...newUser, token: user.token });
+    await use(await registerTestUser(anonymousApi));
+  },
+
+  otherUser: async ({ anonymousApi }, use) => {
+    await use(await registerTestUser(anonymousApi));
+  },
+
+  otherApi: async ({ apiAs, otherUser }, use) => {
+    await use(await apiAs(otherUser.token));
   },
 
   apiAs: async ({ playwright, apiURL }, use) => {
