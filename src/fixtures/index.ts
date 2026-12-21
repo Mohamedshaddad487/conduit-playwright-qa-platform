@@ -31,6 +31,19 @@ export interface TestUser extends NewUser {
   token: string;
 }
 
+/**
+ * Stores a token where the frontend reads it, before any page of the context loads. Use it for a
+ * token other than the test user's, for example one the API rejects; `authenticatedPage` uses it too.
+ */
+export async function storeToken(page: Page, token: string): Promise<void> {
+  await page
+    .context()
+    .addInitScript(([key, value]) => window.localStorage.setItem(key, value), [
+      TOKEN_STORAGE_KEY,
+      token,
+    ] as const);
+}
+
 function clientsFor(request: APIRequestContext): ApiClients {
   return {
     articles: new ArticlesClient(request),
@@ -144,12 +157,7 @@ export const test = base.extend<Fixtures>({
   },
 
   authenticatedPage: async ({ page, testUser }, use) => {
-    await page
-      .context()
-      .addInitScript(([key, token]) => window.localStorage.setItem(key, token), [
-        TOKEN_STORAGE_KEY,
-        testUser.token,
-      ] as const);
+    await storeToken(page, testUser.token);
     await use(page);
   },
 

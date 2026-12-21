@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 90 tests in the `ui`, `api` and `hybrid` projects (27 ui, 37 api, 26 hybrid), 5 of them `@critical`.
+- **Baseline today:** 99 tests in the `ui`, `api` and `hybrid` projects (36 ui, 37 api, 26 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -73,20 +73,20 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Register | Sign up | **U025** The session survives a reload | ui | Covered: `tests/ui/register.spec.ts` — "a registered visitor stays signed in after reloading the page" | high |
 | Register | Sign up | **U026** Email already taken: "email has already been taken" shown, stays on `/register` | ui | Covered: `tests/ui/register.spec.ts` — "registering with an email already taken shows an error and stays on the form" | medium |
 | Register | Sign up | **U027** Username already taken shows the server error | ui | Out of scope: same error-list path as the email row; the 409 rule is covered at api level | low |
-| Register | Sign up | **U028** Malformed email: "email is invalid" shown by the form itself, stays on `/register` | ui | Gap | medium |
+| Register | Sign up | **U028** Malformed email: "email is invalid" shown by the form itself, stays on `/register` | ui | Covered: `tests/ui/register.spec.ts` — "registering with a malformed email shows that it is invalid without calling the API" | medium |
 | Register | Sign up | **U029** Password shorter than 8 characters shows the server error | ui | Out of scope: same error-list path as the email row; the rule itself is a gap at api level | low |
-| Register | Sign up | **U030** Sign up button is disabled until username, email and password are all filled | ui | Gap | medium |
-| Register | Redirects | **U031** A signed-in user who opens `/register` is sent to `/` | ui | Gap | high |
-| Register | Links | **U032** "Have an account?" opens `/login` | ui | Gap | low |
+| Register | Sign up | **U030** Sign up button is disabled until username, email and password are all filled | ui | Covered: `tests/ui/register.spec.ts` — "the Sign up button is disabled until username, email and password are all filled" | medium |
+| Register | Redirects | **U031** A signed-in user who opens `/register` is sent to `/` | ui | Covered: `tests/ui/register.spec.ts` — "a signed-in user who opens the sign-up page is sent to the home page" | high |
+| Register | Links | **U032** "Have an account?" opens `/login` | ui | Covered: `tests/ui/register.spec.ts` — ""Have an account?" on the sign-up page opens the sign-in page" | low |
 | Login | Sign in | **U033** A registered user signs in and lands on the home feed | ui | Covered: `tests/ui/login.spec.ts` — "a registered user can sign in and is on the home feed" | high |
 | Login | Sign in | **U034** Wrong password: "credentials invalid" shown, stays on `/login` | ui | Covered: `tests/ui/login.spec.ts` — "signing in with a wrong password shows an error and stays on the form" | high |
 | Login | Sign in | **U035** Unknown email shows the same "credentials invalid" message | ui | Out of scope: same message and path as the wrong-password row; the 401 rule is a gap at api level | low |
-| Login | Sign in | **U036** Malformed email: "email is invalid" shown by the form itself, stays on `/login` | ui | Gap | medium |
-| Login | Sign in | **U037** Sign in button is disabled until email and password are filled | ui | Gap | low |
+| Login | Sign in | **U036** Malformed email: "email is invalid" shown by the form itself, stays on `/login` | ui | Covered: `tests/ui/login.spec.ts` — "signing in with a malformed email shows that it is invalid without calling the API" | medium |
+| Login | Sign in | **U037** Sign in button is disabled until email and password are filled | ui | Covered: `tests/ui/login.spec.ts` — "the Sign in button is disabled until email and password are filled" | low |
 | Login | Sign in | **U038** The session survives a reload after signing in | ui | Out of scope: same token storage path as the register reload row | low |
-| Login | Redirects | **U039** A signed-in user who opens `/login` is sent to `/` | ui | Gap | high |
-| Login | Links | **U040** "Need an account?" opens `/register` | ui | Gap | low |
-| Login | Stale session | **U041** A stored token the API rejects signs the user out: a protected route sends the visitor to `/login` | ui | Gap | medium |
+| Login | Redirects | **U039** A signed-in user who opens `/login` is sent to `/` | ui | Covered: `tests/ui/login.spec.ts` — "a signed-in user who opens the sign-in page is sent to the home page" | high |
+| Login | Links | **U040** "Need an account?" opens `/register` | ui | Covered: `tests/ui/login.spec.ts` — ""Need an account?" on the sign-in page opens the sign-up page" | low |
+| Login | Stale session | **U041** A stored token the API rejects signs the user out: a protected route sends the visitor to `/login` | ui | Covered: `tests/ui/login.spec.ts` — "a stored token the API rejects signs the user out and a protected route opens the sign-in page" | medium |
 | Settings | Form | **U042** The form is filled with the current username, email, bio and image | ui | Gap | medium |
 | Settings | Update | **U043** A bio saved in settings is shown on the profile | ui | Covered: `tests/ui/settings.spec.ts` — "a bio saved in settings is shown on the user profile" | high |
 | Settings | Update | **U044** A username change is shown on the profile and in the header | ui | Covered: `tests/ui/settings.spec.ts` — "a username changed in settings is shown on the profile and in the header" | high |
@@ -286,8 +286,8 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Area | Covered | Gap | Out of scope | Rows | Estimated new tests |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Home | 6 | 15 | 2 | 23 | 14 |
-| Register | 3 | 4 | 2 | 9 | 4 |
-| Login | 2 | 5 | 2 | 9 | 5 |
+| Register | 7 | 0 | 2 | 9 | 0 |
+| Login | 7 | 0 | 2 | 9 | 0 |
 | Settings | 6 | 8 | 0 | 14 | 6 |
 | Editor, new article | 9 | 0 | 1 | 10 | 0 |
 | Editor, edit article | 6 | 1 | 1 | 8 | 1 |
@@ -295,7 +295,7 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 | Profile | 10 | 1 | 0 | 11 | 1 |
 | Header and navigation | 0 | 6 | 2 | 8 | 6 |
 | Unknown routes | 0 | 1 | 0 | 1 | 1 |
-| **Total** | **57** | **46** | **10** | **113** | **43** |
+| **Total** | **66** | **37** | **10** | **113** | **34** |
 
 ### API rows by area
 
@@ -318,9 +318,9 @@ Rows that touch one of these name it. A test that pins a bug asserts what the us
 
 The estimate is one test per gap row, minus the 9 gap rows that share a test with another row (marked "same test as" in the tables). A row that checks several requests of the same endpoint counts once.
 
-- **UI and hybrid:** 43 new tests (16 of them hybrid).
+- **UI and hybrid:** 34 new tests (16 of them hybrid).
 - **API:** 64 new tests.
-- **Total:** 107 new tests, which would take the suite from 90 to 197 (plus the 3 smoke tests).
+- **Total:** 98 new tests, which would take the suite from 99 to 197 (plus the 3 smoke tests).
 
 ### Proposed tickets
 
