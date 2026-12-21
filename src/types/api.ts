@@ -39,6 +39,8 @@ export interface ArticleUpdate {
   title?: string;
   description?: string;
   body?: string;
+  /** Replaces the article's tags. */
+  tagList?: string[];
 }
 
 export interface Profile {

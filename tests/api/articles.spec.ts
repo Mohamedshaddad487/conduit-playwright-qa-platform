@@ -1,6 +1,12 @@
 import { expect, test } from '../../src/fixtures';
 import { seedArticle, uniqueNewArticle, uniqueTag } from '../../src/data/articles';
-import type { ArticleEnvelope, ErrorsEnvelope } from '../../src/types/api';
+import type {
+  ArticleEnvelope,
+  ArticlesEnvelope,
+  ErrorsEnvelope,
+  NewArticle,
+  ProfileEnvelope,
+} from '../../src/types/api';
 
 test('creating an article returns 201 with the article, its author and its tags', async ({
   api,
@@ -101,4 +107,140 @@ test("deleting another user's article returns 403 and leaves it in place", async
 
   expect(response.status()).toBe(403);
   expect((await api.articles.get(created.slug)).status()).toBe(200);
+});
+
+test('an article without a tagList gets an empty tag list and a slug made from its title', async ({
+  api,
+}) => {
+  const suffix = uniqueTag();
+  const newArticle: NewArticle = { ...uniqueNewArticle(), title: `Hello Big World ${suffix}` };
+
+  const response = await api.articles.create(newArticle);
+
+  expect(response.status()).toBe(201);
+  const { article } = (await response.json()) as ArticleEnvelope;
+  expect(article.slug).toBe(`hello-big-world-${suffix}`);
+  expect(article.tagList).toEqual([]);
+  const fetched = await api.articles.get(article.slug);
+  expect(fetched.status()).toBe(200);
+  expect(((await fetched.json()) as ArticleEnvelope).article.tagList).toEqual([]);
+});
+
+test('a tag repeated in the tagList is stored once', async ({ api }) => {
+  const [repeated, single] = [uniqueTag(), uniqueTag()];
+
+  const response = await api.articles.create({
+    ...uniqueNewArticle(),
+    tagList: [repeated, single, repeated],
+  });
+
+  expect(response.status()).toBe(201);
+  const { article } = (await response.json()) as ArticleEnvelope;
+  // K7: the API does not keep the order tags were entered in, so compare them as a set.
+  expect([...article.tagList].sort()).toEqual([repeated, single].sort());
+  const fetched = await api.articles.get(article.slug);
+  expect([...((await fetched.json()) as ArticleEnvelope).article.tagList].sort()).toEqual(
+    [repeated, single].sort(),
+  );
+});
+
+test('a blank title, description and body return 422 naming each field', async ({ api }) => {
+  const blank = await api.articles.create({ title: '', description: '', body: '' });
+  const whitespaceTitle = await api.articles.create({ ...uniqueNewArticle(), title: '   ' });
+
+  expect(blank.status()).toBe(422);
+  expect(((await blank.json()) as ErrorsEnvelope).errors).toEqual({
+    title: ["can't be blank"],
+    description: ["can't be blank"],
+    body: ["can't be blank"],
+  });
+  expect(whitespaceTitle.status()).toBe(422);
+  expect(((await whitespaceTitle.json()) as ErrorsEnvelope).errors).toEqual({
+    title: ["can't be blank"],
+  });
+});
+
+test('creating an article without the article object returns 422', async ({ api, testUser }) => {
+  const response = await api.articles.createRaw({});
+
+  expect(response.status()).toBe(422);
+  const body = (await response.json()) as ErrorsEnvelope;
+  expect(Object.keys(body.errors).length).toBeGreaterThan(0);
+  const list = await api.articles.list({ author: testUser.username });
+  expect(((await list.json()) as ArticlesEnvelope).articlesCount).toBe(0);
+});
+
+test('creating an article without a token returns 401 and creates nothing', async ({
+  anonymousApi,
+}) => {
+  const tag = uniqueTag();
+
+  const response = await anonymousApi.articles.create({ ...uniqueNewArticle(), tagList: [tag] });
+
+  expect(response.status()).toBe(401);
+  const list = await anonymousApi.articles.list({ tag });
+  expect(((await list.json()) as ArticlesEnvelope).articlesCount).toBe(0);
+});
+
+test('a signed-in reader sees favorited from their own view, and following false for a followed author (K9)', async ({
+  api,
+  otherApi,
+  anonymousApi,
+  otherUser,
+}) => {
+  const { slug } = await seedArticle(otherApi.articles);
+  expect((await api.articles.favorite(slug)).status()).toBe(200);
+  expect((await api.profiles.follow(otherUser.username)).status()).toBe(200);
+
+  const views = {
+    reader: await api.articles.get(slug),
+    author: await otherApi.articles.get(slug),
+    visitor: await anonymousApi.articles.get(slug),
+  };
+
+  const seen: Record<string, [boolean, boolean]> = {};
+  for (const [who, response] of Object.entries(views)) {
+    expect(response.status(), who).toBe(200);
+    const { article } = (await response.json()) as ArticleEnvelope;
+    seen[who] = [article.favorited, article.author.following];
+  }
+  // [favorited, author.following]: only the reader favorited the article. K9: the reader follows
+  // the author, yet this endpoint says following is false; the profile below says true. When the
+  // backend is fixed this fails, which is the signal to expect [true, true] for the reader.
+  expect(seen).toEqual({ reader: [true, false], author: [false, false], visitor: [false, false] });
+  const profile = await api.profiles.get(otherUser.username);
+  expect(((await profile.json()) as ProfileEnvelope).profile.following).toBe(true);
+});
+
+test('updating only the body keeps the title, slug and description', async ({ api }) => {
+  const created = await seedArticle(api.articles);
+
+  const response = await api.articles.update(created.slug, { body: 'Only the body changed.' });
+
+  expect(response.status()).toBe(200);
+  const expected = {
+    slug: created.slug,
+    title: created.title,
+    description: created.description,
+    body: 'Only the body changed.',
+  };
+  expect(((await response.json()) as ArticleEnvelope).article).toMatchObject(expected);
+  const fetched = await api.articles.get(created.slug);
+  expect(fetched.status()).toBe(200);
+  expect(((await fetched.json()) as ArticleEnvelope).article).toMatchObject(expected);
+});
+
+test('a new tagList on update replaces the old tags', async ({ api }) => {
+  const created = await seedArticle(api.articles, {
+    ...uniqueNewArticle(),
+    tagList: [uniqueTag(), uniqueTag()],
+  });
+  const tagList = [uniqueTag()];
+
+  const response = await api.articles.update(created.slug, { tagList });
+
+  expect(response.status()).toBe(200);
+  expect(((await response.json()) as ArticleEnvelope).article.tagList).toEqual(tagList);
+  const fetched = await api.articles.get(created.slug);
+  expect(((await fetched.json()) as ArticleEnvelope).article.tagList).toEqual(tagList);
 });

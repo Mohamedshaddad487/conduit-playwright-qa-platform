@@ -9,6 +9,11 @@ export class ArticlesClient {
     return this.request.post('/api/articles', { data: { article } });
   }
 
+  /** Posts the given request body as is, for tests of the API's validation of its shape. */
+  createRaw(data: unknown): Promise<APIResponse> {
+    return this.request.post('/api/articles', { data });
+  }
+
   get(slug: string): Promise<APIResponse> {
     return this.request.get(`/api/articles/${encodeURIComponent(slug)}`);
   }
