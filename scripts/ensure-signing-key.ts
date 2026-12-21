@@ -9,6 +9,7 @@ const envFile = process.argv[2] ?? '.env';
 
 try {
   const current = existsSync(envFile) ? readFileSync(envFile, 'utf8') : '';
+  const eol = current.includes('\r\n') ? '\r\n' : '\n';
   const lines = current.split('\n');
   const index = lines.findIndex((line) => line.startsWith(`${NAME}=`));
   const existing = index === -1 ? undefined : lines[index]?.slice(NAME.length + 1).trim();
@@ -18,11 +19,11 @@ try {
   } else {
     const entry = `${NAME}=${randomBytes(48).toString('base64')}`;
     if (index !== -1) {
-      lines[index] = entry;
+      lines[index] = lines[index]?.endsWith('\r') ? `${entry}\r` : entry;
       writeFileSync(envFile, lines.join('\n'));
     } else {
-      const separator = current === '' || current.endsWith('\n') ? '' : '\n';
-      writeFileSync(envFile, `${current}${separator}${entry}\n`);
+      const separator = current === '' || current.endsWith('\n') ? '' : eol;
+      writeFileSync(envFile, `${current}${separator}${entry}${eol}`);
     }
     console.log(`${NAME} written to ${envFile}`);
   }

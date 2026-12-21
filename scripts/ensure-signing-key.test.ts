@@ -112,4 +112,18 @@ describe('ensure-signing-key', () => {
     assert.notEqual(result.status, 0);
     assert.ok(!existsSync(envFile));
   });
+
+  test('keeps CRLF line endings consistent when appending and when filling an empty key', () => {
+    writeFileSync(envFile, 'A=1\r\nB=2');
+    run();
+    const appended = readFileSync(envFile, 'utf8');
+    assert.ok(!/[^\r]\n/.test(appended), 'no bare LF in a CRLF file');
+    assert.match(appended, /^A=1\r\nB=2\r\nJwt__SigningKey=.+\r\n$/);
+
+    writeFileSync(envFile, 'A=1\r\nJwt__SigningKey=\r\nB=2\r\n');
+    run();
+    const filled = readFileSync(envFile, 'utf8');
+    assert.ok(!/[^\r]\n/.test(filled), 'no bare LF in a CRLF file');
+    assert.match(filled, /^A=1\r\nJwt__SigningKey=.+\r\nB=2\r\n$/);
+  });
 });
