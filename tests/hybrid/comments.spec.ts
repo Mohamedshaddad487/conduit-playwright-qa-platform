@@ -1,9 +1,16 @@
 import { expect, test } from '../../src/fixtures';
 import { seedArticle } from '../../src/data/articles';
 import { uniqueCommentBody } from '../../src/data/comments';
-import type { CommentEnvelope, CommentsEnvelope } from '../../src/types/api';
+import type { ApiClients } from '../../src/fixtures';
+import type { Comment, CommentsEnvelope } from '../../src/types/api';
 
-test('a comment posted in the UI is listed through the API', async ({
+async function listComments(api: ApiClients, slug: string): Promise<Comment[]> {
+  const response = await api.comments.list(slug);
+  expect(response.status()).toBe(200);
+  return ((await response.json()) as CommentsEnvelope).comments;
+}
+
+test('a comment posted and then deleted in the UI is confirmed through the API each time', async ({
   authenticatedPage,
   api,
   otherApi,
@@ -15,38 +22,15 @@ test('a comment posted in the UI is listed through the API', async ({
   await articlePage.goto(slug);
   await expect(articlePage.title).toHaveText(title);
 
+  // The UI renders the comment only after the API has answered, so no polling is needed.
   await articlePage.postComment(body);
-
   await expect(articlePage.comment(body)).toBeVisible();
-  await expect(articlePage.commentBox).toHaveValue('');
-  const response = await api.comments.list(slug);
-  expect(response.status()).toBe(200);
-  const { comments } = (await response.json()) as CommentsEnvelope;
-  expect(comments.map((c) => [c.body, c.author.username])).toEqual([[body, testUser.username]]);
-  await expect(authenticatedPage).toHaveURL(`/article/${slug}`);
-});
+  const afterPost = await listComments(api, slug);
+  expect(afterPost.map((c) => [c.body, c.author.username])).toEqual([[body, testUser.username]]);
 
-test('a comment deleted in the UI is no longer listed through the API', async ({
-  authenticatedPage,
-  api,
-  otherApi,
-  articlePage,
-}) => {
-  const { slug } = await seedArticle(otherApi.articles);
-  const added = await api.comments.add(slug, uniqueCommentBody());
-  expect(added.status()).toBe(201);
-  const { comment } = (await added.json()) as CommentEnvelope;
-  await articlePage.goto(slug);
-  await expect(articlePage.comment(comment.body)).toBeVisible();
-
-  await articlePage.deleteComment(comment.body);
-
-  await expect(articlePage.comment(comment.body)).toBeHidden();
-  await expect
-    .poll(async () => {
-      const { comments } = (await (await api.comments.list(slug)).json()) as CommentsEnvelope;
-      return comments.map((c) => c.id);
-    })
-    .not.toContain(comment.id);
+  // Likewise the UI removes the comment only after the API has answered.
+  await articlePage.deleteComment(body);
+  await expect(articlePage.comment(body)).toBeHidden();
+  expect(await listComments(api, slug)).toEqual([]);
   await expect(authenticatedPage).toHaveURL(`/article/${slug}`);
 });

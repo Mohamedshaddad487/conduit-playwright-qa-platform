@@ -1,32 +1,17 @@
 import { expect, test } from '../../src/fixtures';
-import { uniqueNewArticle } from '../../src/data/articles';
+import { seedArticle } from '../../src/data/articles';
 
 test('a visitor who is not signed in sees no comment box on an article', async ({
   unauthenticatedPage,
-  registerPage,
-  editorPage,
+  api,
   articlePage,
-  settingsPage,
-  header,
-  newUser,
 }) => {
-  // Set up through the UI only: an author registers, publishes, and logs out.
-  const article = uniqueNewArticle();
-  await registerPage.goto();
-  await registerPage.register(newUser);
-  await expect(header.profileLink(newUser.username)).toBeVisible();
-  await editorPage.goto();
-  await editorPage.publish(article);
-  await expect(articlePage.title).toHaveText(article.title);
-  const articleUrl = unauthenticatedPage.url();
-  await settingsPage.goto();
-  await expect(settingsPage.username).toHaveValue(newUser.username);
-  await settingsPage.logout();
-  await expect(header.signInLink()).toBeVisible();
+  const { slug, title } = await seedArticle(api.articles);
 
-  await unauthenticatedPage.goto(articleUrl);
+  await articlePage.goto(slug);
 
-  await expect(articlePage.title).toHaveText(article.title);
+  await expect(unauthenticatedPage).toHaveURL(`/article/${slug}`);
+  await expect(articlePage.title).toHaveText(title);
   await expect(articlePage.signInToComment).toBeVisible();
   await expect(articlePage.commentBox).toBeHidden();
 });
