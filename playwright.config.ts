@@ -15,9 +15,9 @@ const allureReporter: ['allure-playwright', { resultsDir: string }][] =
 
 export default defineConfig({
   retries: isCI ? 1 : 0,
-  // Workers stay at 2: 1, 2 and 4 workers differ by about 0.1 min, within noise (docs/setup-and-maintenance.md, "CI values").
+  // Workers stay at 2: 4 workers are not faster (211 s and 213 s on average) and 1 is slower (docs/setup-and-maintenance.md, "CI values").
   workers: isCI ? 2 : undefined,
-  // Whole-run cap in CI: about 6 times the slowest measured run (1.6 min) and below the 20 minute job timeouts.
+  // Whole-run cap in CI: about 9 times the slowest measured regression run (66 s) and below the 20 minute job timeouts.
   globalTimeout: isCI ? 10 * 60_000 : undefined,
   forbidOnly: isCI,
   reporter: isCI
