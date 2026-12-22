@@ -9,7 +9,8 @@ Two workflows: [ci.yml](../.github/workflows/ci.yml) runs on pull requests, push
 | `static` | every CI run | Typecheck, lint, format check and script tests | Blocks the merge; every other job in the workflow is skipped |
 | `critical` | every CI run | The five `@critical` tests on a fresh stack | Blocks the merge |
 | `regression` | `main` and manual runs | All `ui`, `api` and `hybrid` tests except quarantined ones | The run turns red; see [When main fails](#when-main-fails) |
-| `pages` | pushes to `main` | Publishes both reports, also when regression tests failed | The run turns red |
+| `pages` | pushes to `main` | Builds the report site from both reports and uploads it, also when regression tests failed | The run turns red and nothing is published |
+| `deploy` | pushes to `main`, after `pages` | Publishes the uploaded site to GitHub Pages | The run turns red; see [When the deployment fails](#when-the-deployment-fails) |
 | `smoke` | `main` and manual runs | Three read-only tests against the public demo | Warning only |
 | `quarantine` | `main` only | Quarantined tests on their own stack | Warning only |
 | `stress` | weekly and manual runs | Repeats `ui` and `hybrid` with no retries | Lists quarantine candidates; red only if the run itself is broken |
@@ -30,9 +31,15 @@ To run the regression before merging, for example for a Playwright update, dispa
 
 Do not quarantine a test to turn `main` green. Quarantine is for flaky tests and has [its own rules](setup-and-maintenance.md#quarantine-and-stress-runs).
 
+## When the deployment fails
+
+If `deploy` reports `No artifacts named "github-pages"` although `pages` passed, GitHub's artifact list was not up to date yet ([actions/deploy-pages#451](https://github.com/actions/deploy-pages/issues/451)). The separate job makes this less likely but cannot rule it out. The previous reports stay online.
+
+Re-run only the `deploy` job (the re-run icon next to the job), within a day, because the `github-pages` artifact is kept for 1 day. Do not re-run `pages` or the whole workflow: that uploads a second `github-pages` artifact to the same run, and `deploy` then fails with `Multiple artifacts named "github-pages"`. "Re-run failed jobs" has the same effect if `regression` failed too, because `pages` runs again after it. If a run already has two artifacts, the next push to `main` publishes again.
+
 ## What the badge means
 
-The README badge shows the latest CI run for a push to `main`. Green means `static`, `critical`, `regression` and `pages` passed. It does not mean that the smoke or quarantined tests passed, or that no test needed a retry: those appear as warnings in the run.
+The README badge shows the latest CI run for a push to `main`. Green means `static`, `critical`, `regression`, `pages` and `deploy` passed. It does not mean that the smoke or quarantined tests passed, or that no test needed a retry: those appear as warnings in the run.
 
 ## Admin bypass
 
