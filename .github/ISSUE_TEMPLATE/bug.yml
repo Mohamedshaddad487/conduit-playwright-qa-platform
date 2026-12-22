@@ -1,0 +1,28 @@
+name: Bug
+description: Something in this repository does not work as it should.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        This repository is public: do not paste secrets, passwords or local paths. Report security problems as described
+        in `SECURITY.md`, not here.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The commands you ran or the actions you took.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Commit, run link, operating system, Node version or logs, if they help.
