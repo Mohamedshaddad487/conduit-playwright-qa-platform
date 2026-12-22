@@ -103,7 +103,7 @@ These belong to the app under test, not to this repository. The tests for K2, K3
 ## How CI works
 
 - **Pull requests run only the gate:** `static`, then the five `critical` tests on a fresh stack. This keeps feedback fast, but a regression failure can appear after the merge. It is then fixed forward, or reverted if not fixed the same day.
-- **The badge** covers push runs on `main`: green means `static`, `critical`, `regression` and the report deployment passed. Failing smoke or quarantined tests do not turn it red; they leave a warning in the run.
+- **The badge** covers push runs on `main`: green means `static`, `critical`, `regression`, `pages` (builds the report site) and `deploy` (publishes it) passed. Failing smoke or quarantined tests do not turn it red; they leave a warning in the run.
 - **Admin bypass** of the required checks is for deadlock cases only (a required check that can never report). Only discipline enforces this. The ruleset currently lists no bypass actor, so an admin would first have to change it.
 - **Pull request artifacts:** the gate's Playwright report is the `playwright-report` artifact on the workflow run page, kept for 14 days. It is never published to Pages.
 - **Smoke artifacts do not exist:** the job uploads nothing, because a failing test's log could expose the demo account's password.
