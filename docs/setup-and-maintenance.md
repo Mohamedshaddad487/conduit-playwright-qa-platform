@@ -9,6 +9,8 @@
 
 `API_URL` is baked into the frontend image when it is built. Changing it requires a rebuild: run `npm run stack:up` again after changing it (the build step picks up the new value).
 
+If its host is not `localhost`, `127.0.0.1` or `[::1]`, also export the same `API_URL` when you run the tests. Playwright does not read `.env`, and the `ui` and `hybrid` browsers reach only loopback and the hosts of `BASE_URL` and `API_URL`.
+
 ## Moving an upstream pin
 
 A pin is the commit `ARG` in `docker/api/Dockerfile` (`API_COMMIT`) or `docker/frontend/Dockerfile` (`FRONTEND_COMMIT`). When you move one:
@@ -70,7 +72,7 @@ No flaky test is open. "an unknown article slug shows a blank page and no error"
 
 **Slow external hosts (fixed in issue #91):** the app's `index.html` loads icons from `code.ionicframework.com` and fonts from `fonts.gstatic.com`, and a slow answer from them holds back the page's `load` event. UI and hybrid tests then failed with a 15 s `page.goto` timeout, or with a `waitForResponse` timeout when the app started late (19 of 600 local repeats).
 
-- **Fix:** in the `ui` and `hybrid` projects the browser resolves only the hosts of `BASE_URL` and `API_URL` (`--host-resolver-rules` in `playwright.config.ts`); a request to any other host fails at once. The `smoke` project is unchanged. `tests/ui/external-hosts.spec.ts` fails if the block stops working, for example behind a system proxy, which resolves names itself.
+- **Fix:** in the `ui` and `hybrid` projects the browser resolves only loopback and the hosts of `BASE_URL` and `API_URL` (`--host-resolver-rules` in `playwright.config.ts`); a request to any other host fails at once. The `smoke` project is unchanged. `tests/ui/external-hosts.spec.ts` fails if the block stops working, for example behind a system proxy, which resolves names itself.
 - **Not with `context.route`:** while routing is on, Playwright answers CORS preflights itself, so the UI tests would no longer check the API's own CORS answers.
 - **Icons:** the comment delete icon and the tag remove icon get their size from the blocked stylesheet, and four tests check or click them. The `stubIconFont` fixture option gives every `ion-` icon a size instead. No test depends on the real glyphs or fonts. Screenshots and traces show placeholder icons and fallback fonts.
 - **Proof:** with both hosts replaced by a local server that never answers, 96 of 96 tests failed before the fix, and 291 of 291 passed after it (97 tests, 3 repeats) without one connection to that server.

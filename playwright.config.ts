@@ -12,7 +12,14 @@ const smokeApiURL = process.env.SMOKE_API_URL || 'https://api.realworld.show';
 // page's load event. The browser resolves only the hosts under test; any other host fails at once.
 // This is not done with `context.route`: while routing is on, Playwright answers CORS preflights
 // itself, so the UI tests would no longer check the API's own CORS answers.
-const hostsUnderTest = [baseURL, apiURL].map((url) => `EXCLUDE ${new URL(url).hostname}`);
+// Loopback is always allowed: the API address is baked into the frontend image and can be written
+// differently from API_URL here. Chromium matches IPv6 addresses without their brackets.
+const hostsUnderTest = [
+  'localhost',
+  '127.0.0.1',
+  '::1',
+  ...[baseURL, apiURL].map((url) => new URL(url).hostname.replace(/^\[|\]$/g, '')),
+].map((host) => `EXCLUDE ${host}`);
 const selfHostedBrowser = {
   ...devices['Desktop Chrome'],
   baseURL,
