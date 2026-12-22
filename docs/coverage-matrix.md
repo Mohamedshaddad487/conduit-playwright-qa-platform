@@ -325,7 +325,7 @@ The estimate is one test per gap row, minus the 0 gap rows that share a test wit
 
 ### Proposed tickets
 
-Each ticket is one pull request of at most about 10 tests, API and UI separated, ordered by priority: the tickets with the most high-priority rows come first. The last ticket re-measures the CI values and the worker count (see "CI values" in [setup-and-maintenance.md](setup-and-maintenance.md)), because the suite will have grown by about 208 percent.
+Each ticket is one pull request of at most about 10 tests, API and UI separated, ordered by priority: the tickets with the most high-priority rows come first. The last ticket re-measured the CI values and the worker count (see "CI values" in [setup-and-maintenance.md](setup-and-maintenance.md)), because the suite had grown by 208 percent, from 64 tests (run 50852438531) to 197 (run 51120885794).
 
 | # | Layer | Suggested title | New tests | High / medium / low rows | Rows |
 | ---: | --- | --- | ---: | --- | --- |

@@ -37,7 +37,8 @@ jobs:
   stress:
     name: stress
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # 3 times the slowest run (521 s), rounded up to 5 minutes: docs/setup-and-maintenance.md, "CI values".
+    timeout-minutes: 30
     permissions:
       contents: read
     env:
