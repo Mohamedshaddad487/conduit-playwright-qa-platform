@@ -1,5 +1,17 @@
 # Setup and maintenance
 
+## Set up the repository
+
+Do these once for a new copy of the repository, in this order:
+
+1. **Pages source:** in Settings, Pages, set the source to "GitHub Actions". Without it the `pages` job fails.
+2. **Secret protection:** turn on secret scanning and push protection.
+3. **Smoke secrets:** register one dedicated account on the public demo with a throwaway email and a password used nowhere else. Add them as the repository secrets `SMOKE_USER_EMAIL` and `SMOKE_USER_PASSWORD`. Enter them only there, never in a file, issue or log. Without them the smoke login test is skipped and the job says so.
+4. **First green run:** push to `main` and wait until the CI run is green and both reports are published.
+5. **Branch protection, only after that run:** add a ruleset for `main` that requires a pull request and the `static` and `critical` checks, and blocks force pushes and deletion. GitHub Actions must have reported the two checks once before they can be required reliably; a required check that never reports blocks every merge. The [admin bypass rule](ci-and-reports.md#admin-bypass) covers that case.
+
+CI needs no other secret: each job that starts the stack generates its own signing key.
+
 ## Start and stop the stack
 
 - `npm run stack:up` creates the signing key in the git-ignored `.env` if needed, then builds and starts the API (port 8080) and the frontend (port 4200) and waits until both are healthy. The first build takes minutes.
@@ -29,6 +41,10 @@ Dependabot (`.github/dependabot.yml`) opens one grouped pull request per ecosyst
 - **Playwright bumps** (`@playwright/test`, `allure-playwright`) need a regression run before merging.
 - **Major bumps** come as separate individual pull requests and are reviewed by hand. The `node` and `dotnet` (`sdk`, `aspnet`) Docker images and the `@types/node` npm package ignore major updates: we stay on Node 24 LTS (`.nvmrc`), and the .NET major is tied to the upstream API target framework. The `typescript` npm package also ignores major updates until typescript-eslint's peer range allows TypeScript 7 (`npm ci` fails with ERESOLVE otherwise); remove that ignore then. Majors of bun and nginx are allowed.
 - **Every Dependabot PR** needs the `static` and `critical` checks green before merging.
+
+## Runner label
+
+All jobs run on `ubuntu-24.04`. Dependabot does not update runner labels, so bump the label by hand in every job of `.github/workflows/ci.yml` and `.github/workflows/stress.yml`. Before merging, dispatch the CI workflow on the branch: a pull request runs only `static` and `critical`.
 
 ## Quarantine and stress runs
 
