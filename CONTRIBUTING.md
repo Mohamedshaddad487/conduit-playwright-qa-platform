@@ -6,7 +6,7 @@ You need Docker and the Node version in `.nvmrc`.
 
 ```sh
 npm ci
-npx playwright install chromium
+npx playwright install chromium   # on Linux, add --with-deps
 npm run stack:up   # builds and starts the app; the first build takes minutes
 npm test
 npm run stack:down # stops the app and deletes its data
