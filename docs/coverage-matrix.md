@@ -9,7 +9,7 @@ The plan for the tests this project still needs. It lists every page and user-vi
 - **"Complete" means:** no row stays a gap at the end unless it is marked out of scope with a one-line reason.
 - **Target:** the self-hosted instance only. The three `smoke` tests run against the public demo, are read-only, and are not counted here.
 - **Sources:** the frontend at the pinned commit (every route, page, component and form was read), the RealWorld API spec (`specs/api` of the frontend's `realworld` submodule) and the behaviour of the pinned backend, checked by running the stack where the spec was unclear.
-- **Baseline today:** 197 tests in the `ui`, `api` and `hybrid` projects (54 ui, 101 api, 42 hybrid), 5 of them `@critical`.
+- **Baseline today:** 198 tests in the `ui`, `api` and `hybrid` projects (55 ui, 101 api, 42 hybrid), 5 of them `@critical`.
 
 ## How to read the tables
 
@@ -321,7 +321,7 @@ The estimate is one test per gap row, minus the 0 gap rows that share a test wit
 
 - **UI and hybrid:** none left: every UI row is covered or out of scope.
 - **API:** none left: every API row is covered or out of scope.
-- **Total:** none left: the suite has 197 tests (plus the 3 smoke tests).
+- **Total:** none left: the suite has 198 tests (plus the 3 smoke tests).
 
 ### Proposed tickets
 

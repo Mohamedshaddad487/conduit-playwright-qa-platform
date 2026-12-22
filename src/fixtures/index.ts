@@ -65,6 +65,25 @@ async function registerTestUser(anonymousApi: ApiClients): Promise<TestUser> {
   return { ...newUser, token: user.token };
 }
 
+/**
+ * Stands in for the Ionicons stylesheet, which `ui` and `hybrid` browsers cannot reach. Without it
+ * the bare `<i>` icons have no size, so Playwright treats them as hidden and cannot click them. The
+ * glyph is a private-use character like the real ones, so control names still start with one.
+ */
+const ICON_STUB_CSS = `
+  [class^='ion-']::before, [class*=' ion-']::before {
+    content: '\\f100';
+    display: inline-block;
+    width: 1em;
+  }
+`;
+
+/** Options a test project sets under `use` in the Playwright config. */
+export interface FixtureOptions {
+  /** Gives icons a size without the external icon stylesheet; off by default, so not in `smoke`. */
+  stubIconFont: boolean;
+}
+
 interface Fixtures {
   apiURL: string;
   /** API clients with no Authorization header, for negative tests. */
@@ -102,7 +121,20 @@ interface Fixtures {
   profilePage: ProfilePage;
 }
 
-export const test = base.extend<Fixtures>({
+export const test = base.extend<Fixtures & FixtureOptions>({
+  stubIconFont: [false, { option: true }],
+
+  context: async ({ context, stubIconFont }, use) => {
+    if (stubIconFont) {
+      await context.addInitScript((css) => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(css);
+        document.adoptedStyleSheets.push(sheet);
+      }, ICON_STUB_CSS);
+    }
+    await use(context);
+  },
+
   // Playwright requires a destructuring pattern as the first argument.
   // eslint-disable-next-line no-empty-pattern
   apiURL: async ({}, use, testInfo) => {
