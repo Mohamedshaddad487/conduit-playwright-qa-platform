@@ -1,0 +1,55 @@
+name: Quarantine
+description: Track a flaky test taken out of the gating runs. It is fixed or deleted within 14 days.
+title: 'Quarantine: '
+labels: ['quarantine']
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        See "Quarantine and stress runs" in `docs/setup-and-maintenance.md`. This repository is public: do not paste
+        secrets, passwords or local paths.
+  - type: input
+    id: test
+    attributes:
+      label: Test
+      description: The full test title.
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: File
+      description: Path from the repository root.
+      placeholder: tests/ui/<feature>.spec.ts
+    validations:
+      required: true
+  - type: textarea
+    id: run-link
+    attributes:
+      label: Run link
+      description: The workflow run or runs where the test failed.
+    validations:
+      required: true
+  - type: input
+    id: fail-count
+    attributes:
+      label: Fail count
+      description: How many times the test failed, out of how many repeats.
+      placeholder: 2 of 10
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: The GitHub username of the person who will fix or delete the test.
+    validations:
+      required: true
+  - type: input
+    id: due-date
+    attributes:
+      label: Due date
+      description: 14 days after the test is quarantined.
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
