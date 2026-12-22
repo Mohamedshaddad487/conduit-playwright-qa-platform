@@ -61,4 +61,15 @@ The critical-path test "an article seeded through the API appears on page 1 of t
 
 ### Known flaky test
 
-"an unknown article slug shows a blank page and no error" (`tests/ui/articles.spec.ts`) failed its first attempt with a 10 s `waitForResponse` timeout and passed on retry in 3 regression runs (50898431808, 50902212115 and 51120848192), and failed once in a stress run (51121927524, 4 workers, no retries). The cause is not known yet. It does not meet the quarantine rule above (2 weekly stress runs within 28 days). The only other flaky report on record came from a deliberate evidence test (`zz-temporary-evidence.spec.ts`, run 50784606002).
+No flaky test is open. "an unknown article slug shows a blank page and no error" (`tests/ui/articles.spec.ts`) was flaky until issue #89:
+
+- **Symptom:** a 10 s `waitForResponse` timeout. It failed its first attempt and passed on retry in 3 regression runs (50898431808, 50902212115 and 51120848192), and failed once in a stress run (51121927524, 4 workers, no retries).
+- **Cause:** the test, not the app. The article page requests the article and its comments in parallel. For an unknown slug both answer 404, and on the first 404 the app cancels the other request if it is still running. The test waited for the article's response only. When the comments answered first, the article request ended as `net::ERR_ABORTED`, which has no response event, so the wait could only time out. The trace of run 51121927524 shows this order. A user sees the same blank page in both orders (known bug K3 in the [coverage matrix](coverage-matrix.md)).
+- **Fix:** the test waits for whichever of the two requests answers first, still expects a 404, and checks the page as before.
+- **Same pattern elsewhere:** three other tests use `waitForResponse` (one in `editor.spec.ts`, two in `profile.spec.ts`). None has this problem: the profile requests have no parallel request that can cancel them, and the editor's parallel request (the current user) succeeds for the signed-in test user.
+
+**Not the same problem:** a local run can also fail with a 15 s `page.goto` timeout, or with a `waitForResponse` timeout when the app starts late. The app's `index.html` loads icons and fonts from `code.ionicframework.com` and `fonts.gstatic.com`, and a slow answer from them holds back the page's `load` event. In the trace, look for a slow or unanswered request to one of those hosts.
+
+When a test waits for a response, check that the app cannot cancel that request: a parallel request that fails first cancels the others.
+
+The only other flaky report on record came from a deliberate evidence test (`zz-temporary-evidence.spec.ts`, run 50784606002).

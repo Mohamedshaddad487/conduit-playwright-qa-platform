@@ -82,13 +82,17 @@ test('an unknown article slug shows a blank page and no error', async ({
   layout,
 }) => {
   const slug = `no-such-article-${randomUUID()}`;
-  const articleLoaded = page.waitForResponse(
-    (response) => new URL(response.url()).pathname === `/api/articles/${slug}`,
+  // The page requests the article and its comments in parallel, and both are unknown. On the first 404
+  // the app cancels the other request if it is still running, and a cancelled request never gets a
+  // response event, so wait for whichever answers first.
+  const articlePath = `/api/articles/${slug}`;
+  const firstAnswer = page.waitForResponse((response) =>
+    [articlePath, `${articlePath}/comments`].includes(new URL(response.url()).pathname),
   );
 
   await articlePage.goto(slug);
 
-  expect((await articleLoaded).status()).toBe(404);
+  expect((await firstAnswer).status()).toBe(404);
   // Known bug K3: the 404 body has no `errors` field the page can read, so the page renders an
   // empty error list and nothing else. This asserts what a user sees today; when the app shows a
   // not-found message this test fails, which is the signal to update it.
