@@ -24,7 +24,7 @@ To run the regression before merging, for example for a Playwright update, dispa
 
 ## When main fails
 
-1. Open the published [Playwright report](https://mohamedshaddad487.github.io/conduit-playwright-qa-platform/playwright/) or the run's artifacts and find the cause.
+1. Open the failed run in the Actions tab and find the cause from its logs and artifacts. The published [report](https://mohamedshaddad487.github.io/conduit-playwright-qa-platform/) can be older: nothing is published when `static` fails or when `regression` stops before it has a report. Its root page names the commit it belongs to.
 2. **Fix forward:** open a pull request with the fix.
 3. **Revert** the change that caused it if it is not fixed the same day.
 

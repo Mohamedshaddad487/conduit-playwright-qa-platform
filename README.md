@@ -11,7 +11,7 @@ A layered Playwright and TypeScript test platform for the RealWorld "Conduit" bl
 - **CI gating:** a pull request merges only when `static` and `critical` are green; the full regression runs on `main` after the merge.
 - **Flakiness handling:** a pass on retry is reported as a warning, a weekly stress run looks for flaky tests, and quarantined tests run apart from the gate.
 
-**Evidence:** [CI run 51172375252](https://github.com/Mohamedshaddad487/conduit-playwright-qa-platform/actions/runs/51172375252) on `main`, commit `8e9f3c1`, 2026-12-22. The report links above always show the latest `main` run, which may be newer.
+**Evidence:** [CI run 51172375252](https://github.com/Mohamedshaddad487/conduit-playwright-qa-platform/actions/runs/51172375252) on `main`, commit `8e9f3c1`, 2026-12-22. The report links above show the latest published `main` run, which may be newer.
 
 | Run | Tests | Result | Test run time | Whole job |
 | --- | ---: | --- | ---: | ---: |
@@ -30,11 +30,12 @@ npm ci
 npx playwright install chromium   # on Linux, add --with-deps
 npm run stack:up                  # the first build takes minutes
 npm test                          # ui, api and hybrid
-npx playwright show-report
-npm run stack:down                # stops the app and deletes its data
+npx playwright show-report        # press Ctrl+C to stop it
 ```
 
-The app is then at `http://localhost:4200` and the API at `http://localhost:8080`. The API build suppresses a real NuGet advisory (`NU1903`), which is acceptable only because this stack is a local and CI test fixture that is never deployed.
+When you are done, `npm run stack:down` stops the app and deletes its data.
+
+While the stack is up, the app is at `http://localhost:4200` and the API at `http://localhost:8080`. The API build suppresses a real NuGet advisory (`NU1903`), which is acceptable only because this stack is a local and CI test fixture that is never deployed.
 
 ## Architecture
 
@@ -78,7 +79,7 @@ Every test creates its own users and uniquely named data, so tests run in parall
 ## Scope and known gaps
 
 - Chromium on a desktop viewport only: no Firefox, WebKit or mobile layouts.
-- No accessibility, performance, load or visual regression tests, and no security testing beyond authentication and permission checks.
+- No accessibility, performance, load or visual regression tests, and no security testing beyond authentication, permission and basic script-injection checks.
 - Behaviour the RealWorld spec leaves open is not asserted (K8 below), and no test asserts the K1 race.
 - UI and hybrid browsers block external hosts, so the real icons and fonts are never checked.
 - Published reports have no history or trends.

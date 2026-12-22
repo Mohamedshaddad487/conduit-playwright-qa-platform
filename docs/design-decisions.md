@@ -14,7 +14,7 @@ A one-page digest of the choices that shape this repository. The first three hav
 
 - **Test at the cheapest level that can verify the behaviour.** Rules the API enforces are API tests. UI tests cover what is displayed, navigation and forms. Hybrid tests use the API for state and the browser for the behaviour under test. The [coverage matrix](coverage-matrix.md) applies this row by row.
 - **Unique data instead of cleanup.** Each test registers its own users and uses unique names. The API cannot delete users, so the database is reset by removing its volume, not by the tests.
-- **Sign in by token.** Signed-in UI tests store a token before the page loads. Only the tests about signing in and registering use the real forms.
+- **Sign in by token.** Signed-in UI tests store a token before the page loads. Tests about registering, signing in and logging out, or signing in again after a change, use the real forms, because the stored token is put back on every page load.
 - **Pull requests run a small gate.** Five critical tests keep feedback fast; the price is that a regression can surface after the merge. See [CI and reports](ci-and-reports.md#when-main-fails).
 - **Flaky tests stay visible.** CI retries once and warns about a pass on retry. Repeat offenders are quarantined with an owner and a deadline, never skipped. See [Quarantine and stress runs](setup-and-maintenance.md#quarantine-and-stress-runs).
 - **Known app bugs are pinned, not hidden.** Where a test covers a known bug, it asserts today's behaviour and names the bug, so it fails when the app is fixed. See [Known app bugs and quirks](coverage-matrix.md#known-app-bugs-and-quirks).
