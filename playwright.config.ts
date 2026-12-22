@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import type { FixtureOptions } from './src/fixtures';
 
 const isCI = !!process.env.CI;
 
@@ -7,13 +8,34 @@ const apiURL = process.env.API_URL || 'http://localhost:8080';
 const smokeBaseURL = process.env.SMOKE_BASE_URL || 'https://demo.realworld.show';
 const smokeApiURL = process.env.SMOKE_API_URL || 'https://api.realworld.show';
 
+// The app's index.html loads icons and fonts from external hosts, and a slow answer holds back the
+// page's load event. The browser resolves only the hosts under test; any other host fails at once.
+// This is not done with `context.route`: while routing is on, Playwright answers CORS preflights
+// itself, so the UI tests would no longer check the API's own CORS answers.
+// Loopback is always allowed: the API address is baked into the frontend image and can be written
+// differently from API_URL here. Chromium matches IPv6 addresses without their brackets.
+const hostsUnderTest = [
+  'localhost',
+  '127.0.0.1',
+  '::1',
+  ...[baseURL, apiURL].map((url) => new URL(url).hostname.replace(/^\[|\]$/g, '')),
+].map((host) => `EXCLUDE ${host}`);
+const selfHostedBrowser = {
+  ...devices['Desktop Chrome'],
+  baseURL,
+  stubIconFont: true,
+  launchOptions: {
+    args: [`--host-resolver-rules=${['MAP * ~NOTFOUND', ...hostsUnderTest].join(', ')}`],
+  },
+};
+
 // Reporters are global in Playwright, not per project. The smoke job must pass
 // `--reporter=list,github` so no HTML or JSON report is produced for the public demo (ADR 0002).
 // Allure results are written only when ALLURE=1, which only the regression run sets.
 const allureReporter: ['allure-playwright', { resultsDir: string }][] =
   process.env.ALLURE === '1' ? [['allure-playwright', { resultsDir: 'allure-results' }]] : [];
 
-export default defineConfig({
+export default defineConfig<FixtureOptions>({
   retries: isCI ? 1 : 0,
   // Workers stay at 2: 4 workers are not faster (211 s and 213 s on average) and 1 is slower (docs/setup-and-maintenance.md, "CI values").
   workers: isCI ? 2 : undefined,
@@ -43,7 +65,7 @@ export default defineConfig({
       name: 'ui',
       testDir: './tests/ui',
       fullyParallel: true,
-      use: { ...devices['Desktop Chrome'], baseURL },
+      use: selfHostedBrowser,
       metadata: { apiURL },
     },
     {
@@ -58,7 +80,7 @@ export default defineConfig({
       name: 'hybrid',
       testDir: './tests/hybrid',
       fullyParallel: true,
-      use: { ...devices['Desktop Chrome'], baseURL },
+      use: selfHostedBrowser,
       metadata: { apiURL },
     },
     {
