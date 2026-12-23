@@ -2,7 +2,7 @@
 
 A layered Playwright and TypeScript test platform for the RealWorld "Conduit" blogging app. It builds the app from pinned source in Docker, tests it through the API and the browser, gates every pull request and publishes its reports.
 
-[![CI](https://github.com/Mohamedshaddad487/conduit-playwright-qa-platform/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/Mohamedshaddad487/conduit-playwright-qa-platform/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush) · [Playwright report](https://mohamedshaddad487.github.io/conduit-playwright-qa-platform/playwright/) · [Allure report](https://mohamedshaddad487.github.io/conduit-playwright-qa-platform/allure/)
+[![CI](https://github.com/Mohamedshaddad487/conduit-playwright-qa-platform/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/Mohamedshaddad487/conduit-playwright-qa-platform/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) · [Playwright report](https://mohamedshaddad487.github.io/conduit-playwright-qa-platform/playwright/) · [Allure report](https://mohamedshaddad487.github.io/conduit-playwright-qa-platform/allure/)
 
 **What this shows**
 
@@ -140,5 +140,7 @@ These belong to the app under test, not to this repository. The tests for K2, K3
 ## Credits
 
 The app under test comes from the [RealWorld project](https://github.com/realworld-apps/realworld). This repository is not affiliated with or endorsed by it. Upstream licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); this repository's own code is under the [MIT license](LICENSE).
+
+**Related work:** this project extends the approach of [QACLOUD-Market-UI-Automation](https://github.com/Mohamedshaddad487/QACLOUD-Market-UI-Automation) and [QA-Playwright-Automation](https://github.com/Mohamedshaddad487/QA-Playwright-Automation) to a self-hosted stack, a CI gate, published reports and flakiness handling.
 
 Planned, built and reviewed by the author together with Claude Code. The reasoning is recorded in the [design decisions](docs/design-decisions.md) and the [decision records](docs/adr/).
