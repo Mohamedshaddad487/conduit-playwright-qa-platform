@@ -21,11 +21,23 @@ A layered Playwright and TypeScript test platform for the RealWorld "Conduit" bl
 
 The API under test passed all 157 requests of the official RealWorld Hurl spec suite on 2026-12-21, at API commit `0b35992` and spec commit `4248dbe`.
 
+![Terminal recording: npm run stack:up starts the stack, a hybrid test passes, and its Playwright report opens and lists a POST to /api/articles before the browser steps](docs/media/demo.gif)
+
+*Starting the stack, running a hybrid test that seeds an article through the API, and opening its report. Recorded locally on 2026-12-22 (UTC) at commit `0fe4043`, in real time and without cuts; the view switches from the terminal to the browser when the report opens. The Docker cache was warm; the first build takes minutes.*
+
+| Playwright report | Allure report | Actions run |
+| --- | --- | --- |
+| [![Playwright report listing 198 passed tests](docs/media/playwright-report.png)](docs/media/playwright-report.png) | [![Allure report showing 198 of 198 tests passed](docs/media/allure-report.png)](docs/media/allure-report.png) | [![Actions run with all seven jobs green](docs/media/actions-run.png)](docs/media/actions-run.png) |
+
+*Screenshots of [CI run 51180412938](https://github.com/Mohamedshaddad487/conduit-playwright-qa-platform/actions/runs/51180412938) on `main`, commit `0fe4043`, 2026-12-22 (UTC). In that run, `smoke` and `quarantine` are the non-blocking jobs.*
+
 ## Quick start
 
 You need Git, Docker with Compose v2, Node 24 (see [.nvmrc](.nvmrc)) and free ports 4200 and 8080.
 
 ```sh
+git clone https://github.com/Mohamedshaddad487/conduit-playwright-qa-platform.git
+cd conduit-playwright-qa-platform
 npm ci
 npx playwright install chromium   # on Linux, add --with-deps
 npm run stack:up                  # the first build takes minutes
